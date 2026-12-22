@@ -1,0 +1,26 @@
+{
+  "name": "倉庫條碼掃描作業",
+  "short_name": "倉庫掃碼",
+  "description": "行動優先、支援離線運作的倉庫手機鏡頭 QR Code 與一維條碼掃描作業工具",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

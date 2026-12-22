@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#101419">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="倉庫掃碼">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <title>倉庫條碼掃描作業</title>
   <style>
     /* 高對比工業風深色主題變數 */
     :root {
-      --bg-page: #101419;
+      --bg-page: #0f172a;
       --bg-card: #192028;
       --bg-elevated: #232d38;
       --bg-input: #0d1116;
@@ -56,7 +63,7 @@
       width: 100%;
       max-width: 600px;
       margin: 0 auto;
-      padding: 12px 12px 44px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(44px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
     }
 
     /* 頂部標題列 */
@@ -82,9 +89,26 @@
 
     .status-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
       margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-install {
+      padding: 6px 10px;
+      font-size: 13px;
+      border-color: rgba(16, 185, 129, 0.55);
+      background: var(--accent-green-bg);
+      color: #6ee7b7;
+      white-space: nowrap;
     }
 
     .status-badge {
@@ -125,6 +149,20 @@
     }
 
     .status-badge.is-paused .status-dot {
+      background: var(--accent-amber);
+    }
+
+    .status-badge.is-online .status-dot {
+      background: var(--accent-green);
+    }
+
+    .status-badge.is-offline {
+      color: #fcd34d;
+      background: var(--accent-amber-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .status-badge.is-offline .status-dot {
       background: var(--accent-amber);
     }
 
@@ -702,7 +740,7 @@
       border: 1px solid var(--border-strong);
       border-bottom: none;
       border-radius: 18px 18px 0 0;
-      padding: 14px 16px 24px;
+      padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px));
       z-index: 50;
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
     }
@@ -781,7 +819,7 @@
     /* Toast 通知 */
     .toast-container {
       position: fixed;
-      top: 12px;
+      top: calc(12px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
@@ -831,9 +869,16 @@
             <span class="status-dot"></span>
             <span id="camera-status-text">待命</span>
           </span>
+          <span class="status-badge is-online" id="network-status-badge">
+            <span class="status-dot"></span>
+            <span id="network-status-text">連線中</span>
+          </span>
         </div>
       </div>
-      <button type="button" class="btn btn-sound" id="btn-sound-toggle">🔊 音效</button>
+      <div class="header-actions">
+        <button type="button" class="btn btn-install" id="btn-install-pwa" hidden>📲 安裝成 App</button>
+        <button type="button" class="btn btn-sound" id="btn-sound-toggle">🔊 音效</button>
+      </div>
     </header>
 
     <!-- 非 HTTPS 安全環境警示橫幅 -->
@@ -1020,8 +1065,8 @@
     </div>
   </div>
 
-  <!-- html5-qrcode 掃碼引擎 CDN -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- 本地離線封裝版 html5-qrcode 掃碼引擎 -->
+  <script src="./vendor/html5-qrcode.min.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1072,6 +1117,9 @@
         toastContainer: document.getElementById('toast-container'),
         cameraStatusBadge: document.getElementById('camera-status-badge'),
         cameraStatusText: document.getElementById('camera-status-text'),
+        networkStatusBadge: document.getElementById('network-status-badge'),
+        networkStatusText: document.getElementById('network-status-text'),
+        btnInstallPwa: document.getElementById('btn-install-pwa'),
         btnSoundToggle: document.getElementById('btn-sound-toggle'),
         envWarning: document.getElementById('env-warning'),
         operatorInput: document.getElementById('operator-input'),
@@ -2350,8 +2398,69 @@
         dom.btnSheetConfirm.addEventListener('click', confirmBottomSheet);
       }
 
+      /* =====================================================================
+       * PWA 離線狀態、安裝提示與 Service Worker 註冊模組
+       * ===================================================================== */
+      function updateNetworkStatusUI() {
+        const isOnline = navigator.onLine !== false;
+        dom.networkStatusBadge.classList.toggle('is-online', isOnline);
+        dom.networkStatusBadge.classList.toggle('is-offline', !isOnline);
+        dom.networkStatusText.textContent = isOnline ? '連線中' : '離線模式';
+      }
+
+      function initInstallPrompt() {
+        const isStandalone = Boolean(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+        if (isStandalone) {
+          dom.btnInstallPwa.hidden = true;
+          return;
+        }
+
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', function (ev) {
+          ev.preventDefault();
+          deferredPrompt = ev;
+          dom.btnInstallPwa.hidden = false;
+        });
+
+        dom.btnInstallPwa.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            dom.btnInstallPwa.hidden = true;
+          }).catch(function () {
+            deferredPrompt = null;
+            dom.btnInstallPwa.hidden = true;
+          });
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredPrompt = null;
+          dom.btnInstallPwa.hidden = true;
+          showToast('已安裝應用程式，可由桌面全螢幕離線開啟');
+        });
+      }
+
+      function registerServiceWorker() {
+        if (window.location.protocol === 'file:') return;
+        if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
+
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+          // 註冊失敗時靜默退回一般網頁模式，避免中斷現場作業
+        });
+      }
+
       function init() {
         checkEnvironment();
+        updateNetworkStatusUI();
+        window.addEventListener('online', updateNetworkStatusUI);
+        window.addEventListener('offline', updateNetworkStatusUI);
+        initInstallPrompt();
+        registerServiceWorker();
         dom.operatorInput.value = state.settings.operator || '';
         renderSoundUI();
         renderPurposeChips();
