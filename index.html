@@ -1137,25 +1137,127 @@
       margin-bottom: 10px;
     }
 
-    .qty-quick-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .qty-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
+      margin-bottom: 6px;
     }
 
-    .qty-quick-row .btn {
-      font-size: 15px;
+    .qty-label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    .qty-hint-tag {
+      font-size: 12px;
       font-weight: 700;
-      padding: 8px 4px;
+      color: #fcd34d;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .sheet-qty-input {
+    .qty-label-ref {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    .qty-adjuster {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qty-row-main {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .qty-row-main .btn-qty-main {
+      flex: 0 0 64px;
+      min-height: 48px;
+      padding: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .qty-row-main .sheet-qty-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
       text-align: center;
-      font-size: 22px;
-      font-weight: 700;
+      font-size: 24px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: #6ee7b7;
+      padding: 4px 8px;
+    }
+
+    .qty-row-quick {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .qty-row-quick .btn-qty-step {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .btn-qty-label-pill {
+      flex: 1.35;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 116, 144, 0.22);
+      color: #7dd3fc;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-qty-edit {
+      min-height: 40px;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #6ee7b7;
+      cursor: pointer;
+    }
+
+    .btn-qty-edit.is-negative {
+      color: #fb923c;
+    }
+
+    .btn-qty-edit.is-return {
+      color: #67e8f9;
+    }
+
+    .btn-cart-qty {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      border-color: rgba(168, 85, 247, 0.5);
+      background: rgba(168, 85, 247, 0.14);
+      color: #e9d5ff;
+      white-space: nowrap;
     }
 
     .sheet-qty-preview {
@@ -1416,7 +1518,7 @@
     }
 
     .app-container {
-      padding-bottom: calc(258px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(216px + env(safe-area-inset-bottom, 0px));
     }
 
     .app-header {
@@ -1898,11 +2000,11 @@
 
     <!-- 進階掃碼設定（摺疊以保留紀錄可視空間） -->
     <details class="advanced-options">
-      <summary>進階掃描設定（合併累加／防重掃冷卻）</summary>
+      <summary>進階掃描設定（多格式條碼／防重掃冷卻）</summary>
       <div class="advanced-options-body">
-        <label class="checkbox-row" id="auto-merge-wrap">
-          <input type="checkbox" id="chk-auto-merge">
-          <span>同料號＋同批號＋同效期＋同作業類型自動合併累加</span>
+        <label class="checkbox-row" id="multi-format-wrap">
+          <input type="checkbox" id="chk-multi-format">
+          <span>啟用多格式條碼（Data Matrix / Code 128 等，預設關閉以加快 QR 掃碼）</span>
         </label>
 
         <div class="cooldown-row">
@@ -1969,12 +2071,6 @@
       <button type="button" class="btn btn-ghost" id="btn-cancel-purpose">取消</button>
     </div>
 
-    <!-- 雙作業模式切換 -->
-    <div class="segmented" role="group" aria-label="掃描模式選擇">
-      <button type="button" class="seg-btn is-active" id="btn-mode-continuous">快速連掃（±1）</button>
-      <button type="button" class="seg-btn" id="btn-mode-confirm">逐筆確認（改數量／備註）</button>
-    </div>
-
     <!-- 三組高辨識度正負值作業鈕 -->
     <div class="primary-purpose-grid" id="primary-purpose-buttons"></div>
 
@@ -2035,21 +2131,30 @@
     </div>
 
     <div class="sheet-field">
-      <label class="field-label" for="sheet-qty">數量（請輸入正整數，系統自動換算正負值）</label>
-      <input
-        type="number"
-        id="sheet-qty"
-        class="text-input sheet-qty-input"
-        inputmode="numeric"
-        min="1"
-        step="1"
-        value="1"
-      >
-      <div class="qty-quick-row">
-        <button type="button" class="btn" id="btn-qty-minus-1">-1</button>
-        <button type="button" class="btn" id="btn-qty-plus-1">+1</button>
-        <button type="button" class="btn" id="btn-qty-plus-5">+5</button>
-        <button type="button" class="btn" id="btn-qty-plus-10">+10</button>
+      <div class="qty-label-row">
+        <label class="field-label" for="sheet-qty">數量</label>
+        <span class="qty-hint-tag" id="sheet-qty-hint"></span>
+      </div>
+      <div class="qty-label-ref" id="sheet-label-qty-ref" hidden></div>
+      <div class="qty-adjuster">
+        <div class="qty-row-main">
+          <button type="button" class="btn btn-qty-main" id="btn-qty-minus-1">-1</button>
+          <input
+            type="number"
+            id="sheet-qty"
+            class="text-input sheet-qty-input"
+            inputmode="numeric"
+            min="1"
+            step="1"
+            value="1"
+          >
+          <button type="button" class="btn btn-qty-main" id="btn-qty-plus-1">+1</button>
+        </div>
+        <div class="qty-row-quick">
+          <button type="button" class="btn btn-qty-step" id="btn-qty-minus-10">-10</button>
+          <button type="button" class="btn btn-qty-step" id="btn-qty-plus-10">+10</button>
+          <button type="button" class="btn btn-qty-label-pill" id="btn-qty-use-label" hidden>原標籤 (1)</button>
+        </div>
       </div>
       <div class="sheet-qty-preview" id="sheet-qty-preview">本次異動：進料 +1</div>
     </div>
@@ -2164,8 +2269,9 @@
         customPurposes: [],
         quickNote: '',
         customQuickNotes: [],
-        mode: 'continuous', // 'continuous'（快速連掃）| 'confirm'（逐筆確認）
+        mode: 'confirm', // 相容既有 localStorage；全面改為逐筆確認
         autoMerge: true,
+        multiFormat: false, // 預設僅解碼 QR_CODE，加速掃碼
         cooldownMs: 1500,
         soundEnabled: true
       };
@@ -2204,10 +2310,7 @@
         manualBarcodeInput: document.getElementById('manual-barcode-input'),
         btnManualSubmit: document.getElementById('btn-manual-submit'),
         btnManualBlank: document.getElementById('btn-manual-blank'),
-        btnModeContinuous: document.getElementById('btn-mode-continuous'),
-        btnModeConfirm: document.getElementById('btn-mode-confirm'),
-        autoMergeWrap: document.getElementById('auto-merge-wrap'),
-        chkAutoMerge: document.getElementById('chk-auto-merge'),
+        chkMultiFormat: document.getElementById('chk-multi-format'),
         selectCooldown: document.getElementById('select-cooldown'),
         recordsSummary: document.getElementById('records-summary'),
         btnOpenReturnQr: document.getElementById('btn-open-return-qr'),
@@ -2226,10 +2329,13 @@
         sheetBatchNo: document.getElementById('sheet-batch-no'),
         sheetExpiryDate: document.getElementById('sheet-expiry-date'),
         sheetQty: document.getElementById('sheet-qty'),
+        sheetQtyHint: document.getElementById('sheet-qty-hint'),
+        sheetLabelQtyRef: document.getElementById('sheet-label-qty-ref'),
         btnQtyMinus1: document.getElementById('btn-qty-minus-1'),
         btnQtyPlus1: document.getElementById('btn-qty-plus-1'),
-        btnQtyPlus5: document.getElementById('btn-qty-plus-5'),
+        btnQtyMinus10: document.getElementById('btn-qty-minus-10'),
         btnQtyPlus10: document.getElementById('btn-qty-plus-10'),
+        btnQtyUseLabel: document.getElementById('btn-qty-use-label'),
         sheetQtyPreview: document.getElementById('sheet-qty-preview'),
         sheetNote: document.getElementById('sheet-note'),
         btnSheetCancel: document.getElementById('btn-sheet-cancel'),
@@ -2638,11 +2744,13 @@
           ? cleaned.split(delimiter).map(function (p) { return p.trim(); })
           : [cleaned];
 
-        let qty = 1;
+        let labelQty = 1;
+        let hasLabelQty = false;
         if (parts.length >= 4 && parts[3] !== '') {
           const parsedNum = Number(parts[3]);
-          if (Number.isFinite(parsedNum) && parsedNum > 0) {
-            qty = parsedNum;
+          if (Number.isInteger(parsedNum) && parsedNum >= 1) {
+            labelQty = parsedNum;
+            hasLabelQty = true;
           }
         }
 
@@ -2651,7 +2759,9 @@
           itemCode: parts[0] || '',
           batchNo: parts.length >= 2 ? parts[1] : '',
           expiryDate: parts.length >= 3 ? parts[2] : '',
-          qty: qty,
+          qty: labelQty,
+          labelQty: labelQty,
+          hasLabelQty: hasLabelQty,
           mfgLot: parts.length >= 5 ? parts[4] : '',
           storageCond: parts.length >= 6 ? parts[5] : ''
         };
@@ -2724,7 +2834,8 @@
             : [],
           cooldownMs: [1000, 1500, 2500].indexOf(Number(loadedSettings && loadedSettings.cooldownMs)) !== -1
             ? Number(loadedSettings.cooldownMs)
-            : 1500
+            : 1500,
+          multiFormat: Boolean(loadedSettings && loadedSettings.multiFormat)
         }),
         records: normalizeLoadedRecords(loadedRecords),
         sheetContext: null,
@@ -2813,6 +2924,7 @@
             expiryDate: payload.expiryDate || '',
             mfgLot: mfgLot,
             storageCond: storageCond,
+            labelQty: Number.isInteger(Number(payload.labelQty)) && Number(payload.labelQty) >= 1 ? Number(payload.labelQty) : 1,
             qty: signedDelta,
             note: payload.note || ''
           };
@@ -3061,6 +3173,10 @@
             const card = document.createElement('article');
             card.className = 'record-card';
             card.addEventListener('click', function () {
+              const parsedRaw = parseBarcodeText(rec.rawText || '');
+              const savedLabelQty = Number.isInteger(Number(rec.labelQty)) && Number(rec.labelQty) >= 1
+                ? Number(rec.labelQty)
+                : parsedRaw.labelQty;
               openBottomSheet({
                 mode: 'edit',
                 recordId: rec.id,
@@ -3068,6 +3184,7 @@
                 itemCode: rec.itemCode,
                 batchNo: rec.batchNo || '',
                 expiryDate: rec.expiryDate || '',
+                labelQty: savedLabelQty,
                 qty: Math.abs(signedQty),
                 note: rec.note || '',
                 purpose: rec.purpose || state.settings.purpose,
@@ -3142,36 +3259,15 @@
             const actions = document.createElement('div');
             actions.className = 'record-actions';
 
-            const stepper = document.createElement('div');
-            stepper.className = 'qty-stepper';
-
-            const btnMinus = document.createElement('button');
-            btnMinus.type = 'button';
-            btnMinus.className = 'btn btn-step';
-            btnMinus.textContent = '−';
-            btnMinus.setAttribute('aria-label', '減少絕對數量');
-            btnMinus.addEventListener('click', function (ev) {
+            const btnQtyEdit = document.createElement('button');
+            btnQtyEdit.type = 'button';
+            btnQtyEdit.className = 'btn-qty-edit' + (signedQty < 0 ? ' is-negative' : theme === 'ret' ? ' is-return' : '');
+            btnQtyEdit.textContent = formatSignedQty(signedQty) + ' ✎';
+            btnQtyEdit.setAttribute('aria-label', '修改數量');
+            btnQtyEdit.addEventListener('click', function (ev) {
               ev.stopPropagation();
-              RecordManager.adjustQty(rec.id, -1);
+              card.click();
             });
-
-            const qtySpan = document.createElement('span');
-            qtySpan.className = 'qty-display' + (signedQty < 0 ? ' is-negative' : theme === 'ret' ? ' is-return' : '');
-            qtySpan.textContent = formatSignedQty(signedQty);
-
-            const btnPlus = document.createElement('button');
-            btnPlus.type = 'button';
-            btnPlus.className = 'btn btn-step';
-            btnPlus.textContent = '+';
-            btnPlus.setAttribute('aria-label', '增加絕對數量');
-            btnPlus.addEventListener('click', function (ev) {
-              ev.stopPropagation();
-              RecordManager.adjustQty(rec.id, 1);
-            });
-
-            stepper.appendChild(btnMinus);
-            stepper.appendChild(qtySpan);
-            stepper.appendChild(btnPlus);
 
             const btnDel = document.createElement('button');
             btnDel.type = 'button';
@@ -3183,7 +3279,7 @@
               showToast('已刪除一筆紀錄');
             });
 
-            actions.appendChild(stepper);
+            actions.appendChild(btnQtyEdit);
             actions.appendChild(btnDel);
             card.appendChild(actions);
 
@@ -3198,10 +3294,10 @@
       const ScannerController = {
         html5Qr: null,
         fileQr: null,
-        cameras: [],
-        activeCameraIndex: -1,
+        currentFacingMode: 'environment',
         isRunning: false,
         isPaused: false,
+        isStarting: false,
         torchSupported: false,
         torchOn: false,
         lastScannedCode: '',
@@ -3209,18 +3305,20 @@
 
         getSupportedFormats: function () {
           if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
-          const names = [
-            'QR_CODE',
-            'DATA_MATRIX',
-            'CODE_128',
-            'CODE_39',
-            'EAN_13',
-            'EAN_8',
-            'UPC_A',
-            'UPC_E',
-            'ITF',
-            'CODABAR'
-          ];
+          const names = state.settings.multiFormat
+            ? [
+                'QR_CODE',
+                'DATA_MATRIX',
+                'CODE_128',
+                'CODE_39',
+                'EAN_13',
+                'EAN_8',
+                'UPC_A',
+                'UPC_E',
+                'ITF',
+                'CODABAR'
+              ]
+            : ['QR_CODE'];
           return names
             .map(function (name) { return Html5QrcodeSupportedFormats[name]; })
             .filter(function (v) { return v !== undefined; });
@@ -3233,17 +3331,37 @@
           }
           if (!this.html5Qr) {
             const formats = this.getSupportedFormats();
-            this.html5Qr = formats
-              ? new Html5Qrcode('reader', { formatsToSupport: formats, verbose: false })
-              : new Html5Qrcode('reader', false);
+            const opts = {
+              verbose: false,
+              experimentalFeatures: {
+                useBarCodeDetectorIfSupported: true
+              }
+            };
+            if (formats && formats.length > 0) {
+              opts.formatsToSupport = formats;
+            }
+            this.html5Qr = new Html5Qrcode('reader', opts);
           }
           return true;
         },
 
+        resetInstanceIfIdle: function () {
+          if (!this.isRunning) {
+            this.html5Qr = null;
+          }
+          this.fileQr = null;
+        },
+
         updateStatusUI: function () {
           dom.cameraStatusBadge.classList.remove('is-scanning', 'is-paused');
+          dom.btnToggleScan.disabled = Boolean(this.isStarting);
 
-          if (this.isRunning && !this.isPaused) {
+          if (this.isStarting) {
+            dom.cameraStatusText.textContent = '啟動中…';
+            dom.btnToggleScan.textContent = '啟動中…';
+            dom.btnToggleScan.className = 'btn btn-primary';
+            dom.btnStopScan.hidden = true;
+          } else if (this.isRunning && !this.isPaused) {
             dom.cameraStatusBadge.classList.add('is-scanning');
             dom.cameraStatusText.textContent = '掃描中';
             dom.btnToggleScan.textContent = '暫停掃描';
@@ -3269,66 +3387,109 @@
             dom.btnTorch.textContent = '🔦';
           }
 
-          dom.btnSwitchCamera.hidden = !(this.isRunning && this.cameras.length > 1);
+          dom.btnSwitchCamera.hidden = !this.isRunning;
         },
 
-        start: async function (cameraConfig) {
+        applyContinuousFocus: function () {
+          try {
+            const videoEl = document.querySelector('#reader video');
+            const track = videoEl && videoEl.srcObject ? videoEl.srcObject.getVideoTracks()[0] : null;
+            if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
+              return;
+            }
+            const caps = track.getCapabilities();
+            if (caps && Array.isArray(caps.focusMode) && caps.focusMode.indexOf('continuous') !== -1) {
+              track.applyConstraints({
+                advanced: [{ focusMode: 'continuous' }]
+              }).catch(function () {});
+            }
+          } catch (_) {
+            // 裝置不支援連續對焦時靜默略過
+          }
+        },
+
+        start: function (cameraConfig) {
+          if (this.isStarting || this.isRunning) return;
           if (!this.ensureInstance()) return;
 
+          const facingMode = (cameraConfig && typeof cameraConfig === 'object' && cameraConfig.facingMode)
+            ? cameraConfig.facingMode
+            : (this.currentFacingMode || 'environment');
+          this.currentFacingMode = facingMode;
+
+          const target = cameraConfig || { facingMode: facingMode };
           const config = {
-            fps: 10,
-            aspectRatio: 1.333,
+            fps: 15,
+            videoConstraints: {
+              facingMode: facingMode,
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
             qrbox: function (viewfinderWidth, viewfinderHeight) {
               const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-              const size = Math.max(50, Math.min(Math.floor(minEdge * 0.72), viewfinderWidth - 16, viewfinderHeight - 16));
+              const size = Math.max(50, Math.min(Math.floor(minEdge * 0.74), viewfinderWidth - 16, viewfinderHeight - 16));
               return { width: size, height: size };
             }
           };
 
-          const target = cameraConfig || { facingMode: 'environment' };
+          this.isStarting = true;
           dom.scannerPlaceholder.hidden = true;
+          this.updateStatusUI();
 
+          const self = this;
+          // 在 User Gesture 同步堆疊內直接單次呼叫 html5Qr.start，避免前置非同步鏈或額外 getCameras 詢問權限
+          let startPromise;
           try {
-            await this.html5Qr.start(
+            startPromise = this.html5Qr.start(
               target,
               config,
               function (decodedText) {
                 handleScanSuccess(decodedText, false);
               },
-              function () {
-                // 每影格未偵測到條碼屬正常現象，不需顯示錯誤
-              }
+              function () {}
             );
-            this.isRunning = true;
-            this.isPaused = false;
-
-            await this.refreshCameras();
-            this.detectTorchCapability();
-            this.updateStatusUI();
-          } catch (err) {
+          } catch (syncErr) {
+            this.isStarting = false;
             this.isRunning = false;
             this.isPaused = false;
+            this.html5Qr = null;
             this.updateStatusUI();
-            const msg = err && err.message ? err.message : String(err);
-            showToast('無法開啟鏡頭：' + msg + '（可改用照片掃碼或手動補登）', 'error');
+            const syncMsg = syncErr && syncErr.message ? syncErr.message : String(syncErr);
+            showToast('無法開啟鏡頭：' + syncMsg + '（可改用照片掃碼或手動補登）', 'error');
+            return;
           }
-        },
 
-        refreshCameras: async function () {
-          try {
-            if (typeof Html5Qrcode !== 'undefined' && Html5Qrcode.getCameras) {
-              const list = await Html5Qrcode.getCameras();
-              this.cameras = Array.isArray(list) ? list : [];
-              if (this.activeCameraIndex < 0 && this.cameras.length > 0) {
-                const backIdx = this.cameras.findIndex(function (cam) {
-                  return /back|rear|environment|後/i.test(cam.label || '');
-                });
-                this.activeCameraIndex = backIdx !== -1 ? backIdx : 0;
+          startPromise.then(function () {
+            self.isStarting = false;
+            self.isRunning = true;
+            self.isPaused = false;
+            self.applyContinuousFocus();
+            self.detectTorchCapability();
+            self.updateStatusUI();
+          }).catch(function (err) {
+            self.isStarting = false;
+            self.isRunning = false;
+            self.isPaused = false;
+            try {
+              if (self.html5Qr && typeof self.html5Qr.clear === 'function') {
+                Promise.resolve(self.html5Qr.clear()).catch(function () {});
               }
+            } catch (_) {
+              // 忽略清除例外
             }
-          } catch (_) {
-            this.cameras = [];
-          }
+            self.html5Qr = null;
+            self.updateStatusUI();
+
+            const errName = (err && err.name) ? String(err.name) : '';
+            const rawMsg = (err && err.message) ? String(err.message) : String(err || '');
+            if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || /NotAllowedError|Permission denied|denied/i.test(rawMsg)) {
+              showToast('相機權限未允許，請重新點擊「啟動鏡頭」並選擇允許（或改用照片掃碼／手動補登）', 'warning');
+            } else if (errName === 'AbortError' || /AbortError|aborted|cancelled/i.test(rawMsg)) {
+              showToast('相機啟動已取消，請再試一次「啟動鏡頭」', 'warning');
+            } else {
+              showToast('無法開啟鏡頭：' + rawMsg + '（可改用照片掃碼或手動補登）', 'error');
+            }
+          });
         },
 
         stop: async function () {
@@ -3381,10 +3542,11 @@
           }
         },
 
-        toggleMain: async function () {
+        toggleMain: function () {
           AudioFeedback.ensureContext();
+          if (this.isStarting) return;
           if (!this.isRunning) {
-            await this.start({ facingMode: 'environment' });
+            this.start({ facingMode: 'environment' });
           } else if (this.isPaused) {
             this.resume();
           } else {
@@ -3393,12 +3555,11 @@
         },
 
         switchCamera: async function () {
-          if (this.cameras.length < 2) return;
-          this.activeCameraIndex = (this.activeCameraIndex + 1) % this.cameras.length;
-          const nextCam = this.cameras[this.activeCameraIndex];
+          if (this.isStarting || !this.isRunning) return;
+          const nextFacing = this.currentFacingMode === 'environment' ? 'user' : 'environment';
           await this.stop();
-          await this.start(nextCam.id);
-          showToast('已切換鏡頭：' + (nextCam.label || '鏡頭 ' + (this.activeCameraIndex + 1)));
+          this.start({ facingMode: nextFacing });
+          showToast('已切換為' + (nextFacing === 'environment' ? '後鏡頭' : '前鏡頭'));
         },
 
         detectTorchCapability: function () {
@@ -3489,9 +3650,16 @@
           try {
             if (!this.fileQr) {
               const formats = this.getSupportedFormats();
-              this.fileQr = formats
-                ? new Html5Qrcode('file-reader', { formatsToSupport: formats, verbose: false })
-                : new Html5Qrcode('file-reader', false);
+              const opts = {
+                verbose: false,
+                experimentalFeatures: {
+                  useBarCodeDetectorIfSupported: true
+                }
+              };
+              if (formats && formats.length > 0) {
+                opts.formatsToSupport = formats;
+              }
+              this.fileQr = new Html5Qrcode('file-reader', opts);
             }
             const decodedText = await this.fileQr.scanFile(file, false);
             handleScanSuccess(decodedText, true);
@@ -3569,22 +3737,35 @@
             const actions = document.createElement('div');
             actions.className = 'transfer-cart-actions';
 
-            const btnMinus = document.createElement('button');
-            btnMinus.type = 'button';
-            btnMinus.className = 'btn btn-cart-sm';
-            btnMinus.textContent = '−';
-            btnMinus.addEventListener('click', function () {
-              item.qty = Math.max(1, item.qty - 1);
-              TransferManager.render();
-            });
-
-            const btnPlus = document.createElement('button');
-            btnPlus.type = 'button';
-            btnPlus.className = 'btn btn-cart-sm';
-            btnPlus.textContent = '+';
-            btnPlus.addEventListener('click', function () {
-              item.qty += 1;
-              TransferManager.render();
+            const btnEditQty = document.createElement('button');
+            btnEditQty.type = 'button';
+            btnEditQty.className = 'btn btn-cart-qty';
+            btnEditQty.textContent = '× ' + item.qty + ' ✎';
+            btnEditQty.setAttribute('aria-label', '調整數量');
+            btnEditQty.addEventListener('click', function () {
+              const wasScanningCart = ScannerController.isRunning && !ScannerController.isPaused;
+              if (wasScanningCart) ScannerController.pause();
+              const parsedRaw = parseBarcodeText(item.rawText || '');
+              const savedLabelQty = Number.isInteger(Number(item.labelQty)) && Number(item.labelQty) >= 1
+                ? Number(item.labelQty)
+                : parsedRaw.labelQty;
+              openBottomSheet({
+                mode: 'transferEdit',
+                cartIndex: idx,
+                recordId: null,
+                rawText: item.rawText || item.itemCode,
+                itemCode: item.itemCode,
+                batchNo: item.batchNo || '',
+                expiryDate: item.expiryDate || '',
+                mfgLot: item.mfgLot || '',
+                storageCond: item.storageCond || '',
+                labelQty: savedLabelQty,
+                qty: item.qty,
+                note: item.note || '',
+                purpose: TRANSFER_MODE_NAME,
+                locCode: state.transferSourceLoc ? state.transferSourceLoc.locCode : '',
+                shouldResume: wasScanningCart
+              });
             });
 
             const btnDel = document.createElement('button');
@@ -3596,8 +3777,7 @@
               TransferManager.render();
             });
 
-            actions.appendChild(btnMinus);
-            actions.appendChild(btnPlus);
+            actions.appendChild(btnEditQty);
             actions.appendChild(btnDel);
 
             row.appendChild(info);
@@ -3608,6 +3788,9 @@
 
         addItem: function (item) {
           const absQty = Math.max(1, Math.abs(Math.round(Number(item.qty) || 1)));
+          const labelQty = Number.isInteger(Number(item.labelQty)) && Number(item.labelQty) >= 1
+            ? Number(item.labelQty)
+            : 1;
           state.transferCart.push({
             rawText: item.rawText || item.itemCode,
             itemCode: item.itemCode,
@@ -3615,9 +3798,21 @@
             expiryDate: item.expiryDate || '',
             mfgLot: item.mfgLot || '',
             storageCond: item.storageCond || '',
+            labelQty: labelQty,
             qty: absQty,
             note: item.note || ''
           });
+          this.render();
+        },
+
+        updateItem: function (idx, item) {
+          if (idx < 0 || idx >= state.transferCart.length) return;
+          const target = state.transferCart[idx];
+          target.itemCode = item.itemCode;
+          target.batchNo = item.batchNo || '';
+          target.expiryDate = item.expiryDate || '';
+          target.qty = Math.max(1, Math.abs(Math.round(Number(item.qty) || 1)));
+          target.note = item.note || '';
           this.render();
         },
 
@@ -3709,6 +3904,11 @@
       };
 
       function handleScanSuccess(decodedText, bypassDebounce) {
+        // 彈窗開啟期間一律忽略背景重複觸發，避免連彈
+        if (!dom.bottomSheet.hidden || !dom.transferConfirmModal.hidden || !dom.qrModalBackdrop.hidden) {
+          return;
+        }
+
         const cleaned = String(decodedText || '').trim();
         if (!cleaned) return;
 
@@ -3724,7 +3924,7 @@
         ScannerController.lastScannedCode = cleaned;
         ScannerController.lastScannedTime = now;
 
-        // 1. 優先檢查是否為儲位 QR Code（LOC|...）
+        // 1. 優先檢查是否為儲位 QR Code（LOC|...）— 直接鎖定／切換，不彈出數量確認視窗
         const loc = parseLocationQr(cleaned);
         if (loc) {
           if (isTransferMode()) {
@@ -3767,7 +3967,7 @@
           return;
         }
 
-        // 2. 原物料條碼解析（支援 6 欄與舊版 4 欄）
+        // 2. 原物料條碼解析（支援 6 欄與舊版 4 欄）— 全模式一律逐筆確認
         const parsed = parseBarcodeText(cleaned);
 
         // 移倉模式：尚未鎖定來源儲位前擋下
@@ -3778,34 +3978,29 @@
             return;
           }
 
-          if (state.settings.mode === 'continuous') {
-            TransferManager.addItem(parsed);
-            AudioFeedback.playBeep('success');
-            AudioFeedback.vibrate(80);
-            AudioFeedback.flash();
-            showToast('已加入移轉清單：' + parsed.itemCode + ' × ' + parsed.qty);
-          } else {
-            const wasScanningAdd = ScannerController.isRunning && !ScannerController.isPaused;
-            if (wasScanningAdd) ScannerController.pause();
-            AudioFeedback.playBeep('success');
-            AudioFeedback.vibrate(80);
-            AudioFeedback.flash();
-            openBottomSheet({
-              mode: 'transferAdd',
-              recordId: null,
-              rawText: parsed.rawText,
-              itemCode: parsed.itemCode,
-              batchNo: parsed.batchNo,
-              expiryDate: parsed.expiryDate,
-              mfgLot: parsed.mfgLot,
-              storageCond: parsed.storageCond,
-              qty: parsed.qty,
-              note: state.settings.quickNote || '',
-              purpose: TRANSFER_MODE_NAME,
-              locCode: state.transferSourceLoc.locCode,
-              shouldResume: wasScanningAdd
-            });
-          }
+          const wasScanningAdd = ScannerController.isRunning && !ScannerController.isPaused;
+          if (wasScanningAdd) ScannerController.pause();
+          AudioFeedback.playBeep('success');
+          AudioFeedback.vibrate(80);
+          AudioFeedback.flash();
+          openBottomSheet({
+            mode: 'transferAdd',
+            recordId: null,
+            rawText: parsed.rawText,
+            itemCode: parsed.itemCode,
+            batchNo: parsed.batchNo,
+            expiryDate: parsed.expiryDate,
+            mfgLot: parsed.mfgLot,
+            storageCond: parsed.storageCond,
+            labelQty: parsed.labelQty,
+            hasLabelQty: parsed.hasLabelQty,
+            qty: 1,
+            qtyHint: '預設 1',
+            note: state.settings.quickNote || '',
+            purpose: TRANSFER_MODE_NAME,
+            locCode: state.transferSourceLoc.locCode,
+            shouldResume: wasScanningAdd
+          });
           return;
         }
 
@@ -3818,67 +4013,44 @@
           isTempMismatch(parsed.storageCond, currentLoc.tempCode)
         );
 
-        if (state.settings.mode === 'continuous' && !hasTempMismatch) {
-          const result = RecordManager.addOrMerge(
-            {
-              rawText: parsed.rawText,
-              itemCode: parsed.itemCode,
-              batchNo: parsed.batchNo,
-              expiryDate: parsed.expiryDate,
-              mfgLot: parsed.mfgLot,
-              storageCond: parsed.storageCond,
-              locCode: currentLoc ? currentLoc.locCode : '',
-              qty: parsed.qty,
-              purpose: state.settings.purpose,
-              note: state.settings.quickNote || ''
-            },
-            state.settings.autoMerge
-          );
+        const isInbound = state.settings.purpose === '進料';
+        const defaultQty = isInbound ? parsed.labelQty : 1;
+        const qtyHint = isInbound ? '進料自動帶入標籤數量' : '預設 1';
 
+        const wasScanning = ScannerController.isRunning && !ScannerController.isPaused;
+        if (wasScanning) {
+          ScannerController.pause();
+        }
+
+        if (hasTempMismatch) {
+          AudioFeedback.playBeep('warning');
+          AudioFeedback.vibrate([120, 60, 120]);
+        } else {
           AudioFeedback.playBeep('success');
           AudioFeedback.vibrate(80);
-          AudioFeedback.flash();
-
-          const batchInfo = parsed.batchNo ? '（批號 ' + parsed.batchNo + '）' : '';
-          const recSigned = getSignedQty(result.record);
-          const actionHint = result.merged
-            ? '已累加至 ' + result.record.purpose + ' ' + formatSignedQty(recSigned)
-            : '已入帳 ' + result.record.purpose + ' ' + formatSignedQty(result.signedDelta);
-          showToast(actionHint + '：' + parsed.itemCode + batchInfo);
-        } else {
-          // 逐筆確認模式，或快速連掃遇溫控不符強制攔截開啟確認抽屜
-          const wasScanning = ScannerController.isRunning && !ScannerController.isPaused;
-          if (wasScanning) {
-            ScannerController.pause();
-          }
-
-          if (hasTempMismatch) {
-            AudioFeedback.playBeep('warning');
-            AudioFeedback.vibrate([120, 60, 120]);
-          } else {
-            AudioFeedback.playBeep('success');
-            AudioFeedback.vibrate(80);
-          }
-          AudioFeedback.flash();
-
-          openBottomSheet({
-            mode: 'create',
-            recordId: null,
-            rawText: parsed.rawText,
-            itemCode: parsed.itemCode,
-            batchNo: parsed.batchNo,
-            expiryDate: parsed.expiryDate,
-            mfgLot: parsed.mfgLot,
-            storageCond: parsed.storageCond,
-            locCode: currentLoc ? currentLoc.locCode : '',
-            locTempCode: currentLoc ? currentLoc.tempCode : '',
-            tempMismatch: hasTempMismatch,
-            qty: parsed.qty,
-            note: state.settings.quickNote || '',
-            purpose: state.settings.purpose,
-            shouldResume: wasScanning
-          });
         }
+        AudioFeedback.flash();
+
+        openBottomSheet({
+          mode: 'create',
+          recordId: null,
+          rawText: parsed.rawText,
+          itemCode: parsed.itemCode,
+          batchNo: parsed.batchNo,
+          expiryDate: parsed.expiryDate,
+          mfgLot: parsed.mfgLot,
+          storageCond: parsed.storageCond,
+          locCode: currentLoc ? currentLoc.locCode : '',
+          locTempCode: currentLoc ? currentLoc.tempCode : '',
+          tempMismatch: hasTempMismatch,
+          labelQty: parsed.labelQty,
+          hasLabelQty: parsed.hasLabelQty,
+          qty: defaultQty,
+          qtyHint: qtyHint,
+          note: state.settings.quickNote || '',
+          purpose: state.settings.purpose,
+          shouldResume: wasScanning
+        });
       }
 
       /* =====================================================================
@@ -3888,7 +4060,7 @@
         const ctxMode = state.sheetContext && state.sheetContext.mode;
         const purpose = (state.sheetContext && state.sheetContext.purpose) || state.settings.purpose;
         const absVal = Math.max(1, Math.abs(Math.round(Number(dom.sheetQty.value) || 1)));
-        if (ctxMode === 'transferAdd') {
+        if (ctxMode === 'transferAdd' || ctxMode === 'transferEdit') {
           dom.sheetQtyPreview.textContent = '本次搬移數量：' + absVal + '（確認目的儲位後自動產生移出/移入）';
           dom.sheetQtyPreview.className = 'sheet-qty-preview';
           return;
@@ -3903,7 +4075,7 @@
       function openBottomSheet(ctx) {
         state.sheetContext = ctx;
         const purpose = ctx.purpose || state.settings.purpose;
-        const theme = ctx.mode === 'transferAdd' ? 'trn-out' : getPurposeTheme(purpose);
+        const theme = (ctx.mode === 'transferAdd' || ctx.mode === 'transferEdit') ? 'trn-out' : getPurposeTheme(purpose);
 
         if (ctx.mode === 'edit') {
           dom.sheetTitle.textContent = '編輯掃描紀錄';
@@ -3911,8 +4083,11 @@
         } else if (ctx.mode === 'transferAdd') {
           dom.sheetTitle.textContent = '加入移轉購物車';
           dom.btnSheetConfirm.textContent = '加入清單';
+        } else if (ctx.mode === 'transferEdit') {
+          dom.sheetTitle.textContent = '調整移轉數量';
+          dom.btnSheetConfirm.textContent = '儲存修改';
         } else {
-          dom.sheetTitle.textContent = '確認掃描資料';
+          dom.sheetTitle.textContent = '確認掃描明細';
           dom.btnSheetConfirm.textContent = ctx.tempMismatch ? '強制入帳' : '確認入帳';
         }
 
@@ -3926,6 +4101,28 @@
         } else {
           dom.sheetTempAlert.hidden = true;
           dom.sheetTempAlert.textContent = '';
+        }
+
+        const effectiveLabelQty = Number.isInteger(Number(ctx.labelQty)) && Number(ctx.labelQty) >= 1
+          ? Number(ctx.labelQty)
+          : 1;
+        state.sheetContext.effectiveLabelQty = effectiveLabelQty;
+
+        dom.sheetQtyHint.textContent = ctx.qtyHint || '';
+
+        if (ctx.hasLabelQty || effectiveLabelQty > 1) {
+          dom.sheetLabelQtyRef.hidden = false;
+          dom.sheetLabelQtyRef.textContent = '標籤原數量：' + effectiveLabelQty;
+        } else {
+          dom.sheetLabelQtyRef.hidden = true;
+          dom.sheetLabelQtyRef.textContent = '';
+        }
+
+        if (effectiveLabelQty > 1) {
+          dom.btnQtyUseLabel.hidden = false;
+          dom.btnQtyUseLabel.textContent = '原標籤 (' + effectiveLabelQty + ')';
+        } else {
+          dom.btnQtyUseLabel.hidden = true;
         }
 
         dom.sheetItemCode.value = ctx.itemCode || '';
@@ -3980,6 +4177,7 @@
           expiryDate: dom.sheetExpiryDate.value.trim(),
           mfgLot: state.sheetContext.mfgLot || '',
           storageCond: state.sheetContext.storageCond || '',
+          labelQty: state.sheetContext.effectiveLabelQty || 1,
           locCode: state.sheetContext.locCode !== undefined ? state.sheetContext.locCode : (state.activeLocation ? state.activeLocation.locCode : ''),
           qty: absQty,
           note: dom.sheetNote.value.trim(),
@@ -3989,6 +4187,9 @@
         if (state.sheetContext.mode === 'transferAdd') {
           TransferManager.addItem(payload);
           showToast('已加入移轉清單：' + itemCode + ' × ' + absQty);
+        } else if (state.sheetContext.mode === 'transferEdit' && typeof state.sheetContext.cartIndex === 'number') {
+          TransferManager.updateItem(state.sheetContext.cartIndex, payload);
+          showToast('已調整移轉數量：' + itemCode + ' × ' + absQty);
         } else if (state.sheetContext.mode === 'edit' && state.sheetContext.recordId) {
           RecordManager.updateRecord(state.sheetContext.recordId, payload);
           showToast('已更新紀錄：' + itemCode + '（' + formatSignedQty(signedQty) + '）');
@@ -4227,12 +4428,7 @@
       }
 
       function renderModeUI() {
-        const isContinuous = state.settings.mode === 'continuous';
-        dom.btnModeContinuous.classList.toggle('is-active', isContinuous);
-        dom.btnModeConfirm.classList.toggle('is-active', !isContinuous);
-        dom.btnModeConfirm.classList.toggle('is-confirm-mode', !isContinuous);
-        dom.autoMergeWrap.hidden = !isContinuous;
-        dom.chkAutoMerge.checked = Boolean(state.settings.autoMerge);
+        dom.chkMultiFormat.checked = Boolean(state.settings.multiFormat);
         dom.selectCooldown.value = String(state.settings.cooldownMs);
       }
 
@@ -4357,19 +4553,15 @@
           });
         });
 
-        dom.btnModeContinuous.addEventListener('click', function () {
-          state.settings.mode = 'continuous';
+        dom.chkMultiFormat.addEventListener('change', function () {
+          state.settings.multiFormat = dom.chkMultiFormat.checked;
           RecordManager.saveSettings();
-          renderModeUI();
-        });
-        dom.btnModeConfirm.addEventListener('click', function () {
-          state.settings.mode = 'confirm';
-          RecordManager.saveSettings();
-          renderModeUI();
-        });
-        dom.chkAutoMerge.addEventListener('change', function () {
-          state.settings.autoMerge = dom.chkAutoMerge.checked;
-          RecordManager.saveSettings();
+          ScannerController.resetInstanceIfIdle();
+          if (ScannerController.isRunning) {
+            showToast('條碼格式設定已變更，請關閉並重新啟動鏡頭套用', 'warning');
+          } else {
+            showToast(state.settings.multiFormat ? '已開啟多格式條碼辨識' : '已切換為僅辨識 QR Code（高速模式）');
+          }
         });
         dom.selectCooldown.addEventListener('change', function () {
           state.settings.cooldownMs = Number(dom.selectCooldown.value) || 1500;
@@ -4435,8 +4627,13 @@
         dom.sheetQty.addEventListener('input', updateSheetQtyPreview);
         dom.btnQtyMinus1.addEventListener('click', function () { adjustSheetQty(-1); });
         dom.btnQtyPlus1.addEventListener('click', function () { adjustSheetQty(1); });
-        dom.btnQtyPlus5.addEventListener('click', function () { adjustSheetQty(5); });
+        dom.btnQtyMinus10.addEventListener('click', function () { adjustSheetQty(-10); });
         dom.btnQtyPlus10.addEventListener('click', function () { adjustSheetQty(10); });
+        dom.btnQtyUseLabel.addEventListener('click', function () {
+          const targetQty = (state.sheetContext && state.sheetContext.effectiveLabelQty) || 1;
+          dom.sheetQty.value = String(Math.max(1, targetQty));
+          updateSheetQtyPreview();
+        });
         dom.btnSheetCancel.addEventListener('click', closeBottomSheet);
         dom.sheetBackdrop.addEventListener('click', closeBottomSheet);
         dom.btnSheetConfirm.addEventListener('click', confirmBottomSheet);

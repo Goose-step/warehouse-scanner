@@ -1,7 +1,7 @@
 /* 倉庫條碼掃描作業 — Service Worker 離線快取與版本更新核心 */
 'use strict';
 
-const CACHE_NAME = 'wh-scanner-pwa-v4';
+const CACHE_NAME = 'wh-scanner-pwa-v5';
 
 const PRECACHE_ASSETS = [
   './',
