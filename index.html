@@ -664,11 +664,70 @@
       width: 100%;
     }
 
-    #reader video {
+    #reader video,
+    #native-video {
       width: 100% !important;
       max-height: 360px;
       object-fit: cover;
       display: block;
+    }
+
+    .vf-engine-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 6;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      pointer-events: none;
+    }
+
+    .vf-engine-badge.is-compat {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .vf-overlay-controls {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vf-pill-btn {
+      min-width: 44px;
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vf-pill-btn.is-active {
+      background: rgba(245, 158, 11, 0.88);
+      border-color: #fbbf24;
+      color: #1c1917;
     }
 
     #reader__scan_region {
@@ -1957,7 +2016,13 @@
     <!-- 精簡相機掃描觀景窗 -->
     <section aria-label="條碼掃描區">
       <div class="viewfinder-wrap" id="viewfinder-wrap">
+        <video id="native-video" autoplay playsinline muted hidden></video>
         <div id="reader"></div>
+        <div class="vf-engine-badge" id="vf-engine-badge" hidden>原生極速</div>
+        <div class="vf-overlay-controls" id="vf-overlay-controls" hidden>
+          <button type="button" class="vf-pill-btn" id="vf-zoom-btn" aria-label="切換變焦倍率" hidden>1.5x</button>
+          <button type="button" class="vf-pill-btn" id="vf-torch-btn" aria-label="切換手電筒" hidden>🔦</button>
+        </div>
         <div class="scanner-placeholder" id="scanner-placeholder">
           <div class="viewfinder-frame">
             <span class="vf-corner vf-tl"></span>
@@ -2004,7 +2069,7 @@
       <div class="advanced-options-body">
         <label class="checkbox-row" id="multi-format-wrap">
           <input type="checkbox" id="chk-multi-format">
-          <span>啟用多格式條碼（Data Matrix / Code 128 等，預設關閉以加快 QR 掃碼）</span>
+          <span>相容多格式模式（Data Matrix / Code 128 等，預設關閉以啟用原生極速）</span>
         </label>
 
         <div class="cooldown-row">
@@ -2271,7 +2336,8 @@
         customQuickNotes: [],
         mode: 'confirm', // 相容既有 localStorage；全面改為逐筆確認
         autoMerge: true,
-        multiFormat: false, // 預設僅解碼 QR_CODE，加速掃碼
+        multiFormat: false, // 預設關閉以啟用原生 BarcodeDetector 極速模式
+        preferredZoom: 1.5, // 原生鏡頭支援變焦時的預設倍率（1 / 1.5 / 2）
         cooldownMs: 1500,
         soundEnabled: true
       };
@@ -2297,6 +2363,12 @@
         btnSavePurpose: document.getElementById('btn-save-purpose'),
         btnCancelPurpose: document.getElementById('btn-cancel-purpose'),
         viewfinderWrap: document.getElementById('viewfinder-wrap'),
+        nativeVideo: document.getElementById('native-video'),
+        readerEl: document.getElementById('reader'),
+        vfEngineBadge: document.getElementById('vf-engine-badge'),
+        vfOverlayControls: document.getElementById('vf-overlay-controls'),
+        vfZoomBtn: document.getElementById('vf-zoom-btn'),
+        vfTorchBtn: document.getElementById('vf-torch-btn'),
         scannerPlaceholder: document.getElementById('scanner-placeholder'),
         scanFlash: document.getElementById('scan-flash'),
         btnToggleScan: document.getElementById('btn-toggle-scan'),
@@ -3294,14 +3366,57 @@
       const ScannerController = {
         html5Qr: null,
         fileQr: null,
+        nativeBarcodeSupported: false,
+        nativeDetector: null,
+        nativeStream: null,
+        nativeTrack: null,
+        nativeRafId: 0,
+        nativeDetecting: false,
+        activeEngine: null, // 'native' | 'compat' | null
         currentFacingMode: 'environment',
         isRunning: false,
         isPaused: false,
         isStarting: false,
         torchSupported: false,
         torchOn: false,
+        zoomSupported: false,
+        zoomMin: 1,
+        zoomMax: 1,
+        zoomPresets: [1, 1.5, 2],
+        currentZoom: 1,
         lastScannedCode: '',
         lastScannedTime: 0,
+
+        probeNativeBarcodeDetector: function () {
+          const self = this;
+          self.nativeBarcodeSupported = false;
+          if (!('BarcodeDetector' in window) || typeof window.BarcodeDetector !== 'function') {
+            return;
+          }
+          try {
+            if (typeof window.BarcodeDetector.getSupportedFormats === 'function') {
+              window.BarcodeDetector.getSupportedFormats().then(function (formats) {
+                if (Array.isArray(formats) && formats.indexOf('qr_code') !== -1) {
+                  try {
+                    self.nativeDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                    self.nativeBarcodeSupported = true;
+                  } catch (_) {
+                    self.nativeDetector = null;
+                    self.nativeBarcodeSupported = false;
+                  }
+                }
+              }).catch(function () {
+                self.nativeBarcodeSupported = false;
+              });
+            }
+          } catch (_) {
+            self.nativeBarcodeSupported = false;
+          }
+        },
+
+        shouldUseNative: function () {
+          return Boolean(this.nativeBarcodeSupported && this.nativeDetector && !state.settings.multiFormat);
+        },
 
         getSupportedFormats: function () {
           if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
@@ -3363,7 +3478,7 @@
             dom.btnStopScan.hidden = true;
           } else if (this.isRunning && !this.isPaused) {
             dom.cameraStatusBadge.classList.add('is-scanning');
-            dom.cameraStatusText.textContent = '掃描中';
+            dom.cameraStatusText.textContent = this.activeEngine === 'native' ? '掃描中（原生）' : '掃描中（相容）';
             dom.btnToggleScan.textContent = '暫停掃描';
             dom.btnToggleScan.className = 'btn btn-amber';
             dom.btnStopScan.hidden = false;
@@ -3376,40 +3491,274 @@
             dom.btnStopScan.hidden = false;
             dom.scannerPlaceholder.hidden = true;
           } else {
-            dom.cameraStatusText.textContent = '待命';
+            if (!this._keepErrorStatus) {
+              dom.cameraStatusText.textContent = '待命';
+            }
             dom.btnToggleScan.textContent = '啟動鏡頭';
             dom.btnToggleScan.className = 'btn btn-primary';
             dom.btnStopScan.hidden = true;
             dom.scannerPlaceholder.hidden = false;
+            dom.nativeVideo.hidden = true;
+            dom.readerEl.hidden = false;
+            dom.vfEngineBadge.hidden = true;
+            dom.vfOverlayControls.hidden = true;
+            dom.vfZoomBtn.hidden = true;
+            dom.vfTorchBtn.hidden = true;
+            dom.vfTorchBtn.classList.remove('is-active');
+            dom.vfTorchBtn.textContent = '🔦';
             dom.btnTorch.hidden = true;
+            dom.btnTorch.textContent = '🔦';
             this.torchSupported = false;
             this.torchOn = false;
-            dom.btnTorch.textContent = '🔦';
+            this.zoomSupported = false;
+          }
+
+          if (this.isRunning) {
+            dom.vfEngineBadge.hidden = false;
+            const isNative = this.activeEngine === 'native';
+            dom.vfEngineBadge.textContent = isNative ? '原生極速' : '相容模式';
+            dom.vfEngineBadge.classList.toggle('is-compat', !isNative);
+            dom.vfOverlayControls.hidden = !(this.zoomSupported || this.torchSupported);
           }
 
           dom.btnSwitchCamera.hidden = !this.isRunning;
         },
 
-        applyContinuousFocus: function () {
+        getActiveVideoTrack: function () {
+          if (this.nativeTrack && this.nativeTrack.readyState === 'live') {
+            return this.nativeTrack;
+          }
           try {
-            const videoEl = document.querySelector('#reader video');
-            const track = videoEl && videoEl.srcObject ? videoEl.srcObject.getVideoTracks()[0] : null;
-            if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') {
-              return;
+            const videoEl = this.activeEngine === 'native'
+              ? dom.nativeVideo
+              : document.querySelector('#reader video');
+            if (videoEl && videoEl.srcObject && typeof videoEl.srcObject.getVideoTracks === 'function') {
+              const tracks = videoEl.srcObject.getVideoTracks();
+              return tracks && tracks.length > 0 ? tracks[0] : null;
             }
-            const caps = track.getCapabilities();
-            if (caps && Array.isArray(caps.focusMode) && caps.focusMode.indexOf('continuous') !== -1) {
-              track.applyConstraints({
+          } catch (_) {
+            // 靜默略過
+          }
+          return null;
+        },
+
+        applyTrackCapabilities: function (track) {
+          const targetTrack = track || this.getActiveVideoTrack();
+          this.torchSupported = false;
+          this.torchOn = false;
+          this.zoomSupported = false;
+          dom.vfZoomBtn.hidden = true;
+          dom.vfTorchBtn.hidden = true;
+          dom.vfTorchBtn.classList.remove('is-active');
+          dom.vfTorchBtn.textContent = '🔦';
+          dom.btnTorch.hidden = true;
+          dom.btnTorch.textContent = '🔦';
+
+          if (!targetTrack || typeof targetTrack.getCapabilities !== 'function') {
+            return;
+          }
+
+          let caps = null;
+          try {
+            caps = targetTrack.getCapabilities();
+          } catch (_) {
+            return;
+          }
+          if (!caps) return;
+
+          // 1. 連續自動對焦
+          try {
+            if (Array.isArray(caps.focusMode) && caps.focusMode.indexOf('continuous') !== -1 && typeof targetTrack.applyConstraints === 'function') {
+              targetTrack.applyConstraints({
                 advanced: [{ focusMode: 'continuous' }]
               }).catch(function () {});
             }
           } catch (_) {
             // 裝置不支援連續對焦時靜默略過
           }
+
+          // 2. 數位變焦快捷鈕（1x / 1.5x / 2x）
+          try {
+            if (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max >= 1.5) {
+              this.zoomSupported = true;
+              this.zoomMin = typeof caps.zoom.min === 'number' ? caps.zoom.min : 1;
+              this.zoomMax = caps.zoom.max;
+              const preferred = Number(state.settings.preferredZoom);
+              const initial = [1, 1.5, 2].indexOf(preferred) !== -1 ? preferred : 1.5;
+              const clamped = Math.max(this.zoomMin, Math.min(this.zoomMax, initial));
+              this.applyZoom(clamped, false);
+              dom.vfZoomBtn.hidden = false;
+            }
+          } catch (_) {
+            this.zoomSupported = false;
+            dom.vfZoomBtn.hidden = true;
+          }
+
+          // 3. 手電筒（補光燈）
+          try {
+            if (caps.torch === true) {
+              this.torchSupported = true;
+              dom.vfTorchBtn.hidden = false;
+              dom.btnTorch.hidden = false;
+            }
+          } catch (_) {
+            this.torchSupported = false;
+          }
         },
 
-        start: function (cameraConfig) {
-          if (this.isStarting || this.isRunning) return;
+        applyZoom: function (level, persist) {
+          const track = this.getActiveVideoTrack();
+          if (!track || !this.zoomSupported) return;
+          const clamped = Math.max(this.zoomMin, Math.min(this.zoomMax, Number(level) || 1));
+          const displayVal = Math.round(clamped * 10) / 10;
+          try {
+            if (typeof track.applyConstraints === 'function') {
+              track.applyConstraints({
+                advanced: [{ zoom: clamped }]
+              }).catch(function () {});
+            }
+            this.currentZoom = displayVal;
+            dom.vfZoomBtn.textContent = (displayVal % 1 === 0 ? displayVal.toFixed(0) : displayVal.toFixed(1)) + 'x';
+            if (persist !== false) {
+              state.settings.preferredZoom = displayVal;
+              RecordManager.saveSettings();
+            }
+          } catch (_) {
+            // 裝置拒絕變焦約束時靜默略過
+          }
+        },
+
+        cycleZoom: function () {
+          if (!this.zoomSupported) return;
+          const presets = this.zoomPresets;
+          let currentIdx = presets.findIndex(function (p) {
+            return Math.abs(p - ScannerController.currentZoom) < 0.15;
+          });
+          if (currentIdx === -1) currentIdx = 0;
+          const nextTarget = presets[(currentIdx + 1) % presets.length];
+          const clamped = Math.max(this.zoomMin, Math.min(this.zoomMax, nextTarget));
+          this.applyZoom(clamped, true);
+        },
+
+        reportCameraError: function (err) {
+          const errName = (err && err.name) ? String(err.name) : 'Error';
+          const rawMsg = (err && err.message) ? String(err.message) : String(err || '');
+          this._keepErrorStatus = true;
+
+          if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || /NotAllowedError|Permission denied|denied/i.test(rawMsg)) {
+            dom.cameraStatusText.textContent = 'NotAllowedError：請允許權限';
+            showToast('NotAllowedError：相機權限未允許，請重新點擊「啟動鏡頭」並選擇允許', 'warning');
+          } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+            dom.cameraStatusText.textContent = 'NotReadableError：鏡頭被佔用';
+            showToast('NotReadableError：鏡頭可能被其他 App 佔用，請關閉後重試', 'error');
+          } else if (errName === 'OverconstrainedError' || errName === 'ConstraintNotSatisfiedError') {
+            dom.cameraStatusText.textContent = 'OverconstrainedError：規格不符';
+            showToast('OverconstrainedError：相機不支援目前解析度設定，請再試一次', 'error');
+          } else if (errName === 'AbortError' || /AbortError|aborted|cancelled/i.test(rawMsg)) {
+            dom.cameraStatusText.textContent = 'AbortError：啟動已取消';
+            showToast('AbortError：相機啟動已取消，請再試一次「啟動鏡頭」', 'warning');
+          } else {
+            dom.cameraStatusText.textContent = errName + '：開啟失敗';
+            showToast(errName + '：無法開啟鏡頭（' + rawMsg + '）', 'error');
+          }
+        },
+
+        scheduleNativeDetect: function () {
+          const self = this;
+          if (!self.isRunning || self.activeEngine !== 'native') return;
+
+          self.nativeRafId = window.requestAnimationFrame(function () {
+            if (!self.isRunning || self.activeEngine !== 'native') return;
+
+            const modalOpen = !dom.bottomSheet.hidden || !dom.transferConfirmModal.hidden || !dom.qrModalBackdrop.hidden;
+            if (!self.isPaused && !modalOpen && !self.nativeDetecting && self.nativeDetector && dom.nativeVideo.readyState >= 2) {
+              self.nativeDetecting = true;
+              self.nativeDetector.detect(dom.nativeVideo).then(function (results) {
+                self.nativeDetecting = false;
+                if (Array.isArray(results) && results.length > 0) {
+                  for (let i = 0; i < results.length; i += 1) {
+                    const val = results[i] && results[i].rawValue ? String(results[i].rawValue).trim() : '';
+                    if (val) {
+                      handleScanSuccess(val, false);
+                      break;
+                    }
+                  }
+                }
+              }).catch(function () {
+                self.nativeDetecting = false;
+              });
+            }
+
+            self.scheduleNativeDetect();
+          });
+        },
+
+        startNative: function (facingMode, isOverconstrainedRetry) {
+          if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+            this.isStarting = false;
+            this.reportCameraError({ name: 'NotSupportedError', message: '瀏覽器不支援 getUserMedia' });
+            this.updateStatusUI();
+            return;
+          }
+
+          const constraints = isOverconstrainedRetry
+            ? { video: { facingMode: 'environment' }, audio: false }
+            : {
+                video: {
+                  facingMode: { ideal: facingMode },
+                  width: { ideal: 1280 },
+                  height: { ideal: 720 }
+                },
+                audio: false
+              };
+
+          const self = this;
+          self.isStarting = true;
+          self._keepErrorStatus = false;
+          dom.scannerPlaceholder.hidden = true;
+          dom.readerEl.hidden = true;
+          dom.nativeVideo.hidden = false;
+          self.updateStatusUI();
+
+          // 純淨單次 getUserMedia（直接於 User Gesture 堆疊內觸發）
+          navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+            self.nativeStream = stream;
+            const tracks = stream.getVideoTracks();
+            self.nativeTrack = tracks && tracks.length > 0 ? tracks[0] : null;
+            dom.nativeVideo.srcObject = stream;
+            const playPromise = dom.nativeVideo.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function () {});
+            }
+
+            self.isStarting = false;
+            self.isRunning = true;
+            self.isPaused = false;
+            self.activeEngine = 'native';
+            self.applyTrackCapabilities(self.nativeTrack);
+            self.updateStatusUI();
+            self.scheduleNativeDetect();
+          }).catch(function (err) {
+            const errName = (err && err.name) ? String(err.name) : '';
+            if (!isOverconstrainedRetry && (errName === 'OverconstrainedError' || errName === 'ConstraintNotSatisfiedError')) {
+              self.startNative('environment', true);
+              return;
+            }
+            self.isStarting = false;
+            self.isRunning = false;
+            self.isPaused = false;
+            self.activeEngine = null;
+            self.nativeStream = null;
+            self.nativeTrack = null;
+            dom.nativeVideo.srcObject = null;
+            dom.nativeVideo.hidden = true;
+            dom.readerEl.hidden = false;
+            self.reportCameraError(err);
+            self.updateStatusUI();
+          });
+        },
+
+        startCompat: function (cameraConfig) {
           if (!this.ensureInstance()) return;
 
           const facingMode = (cameraConfig && typeof cameraConfig === 'object' && cameraConfig.facingMode)
@@ -3433,11 +3782,13 @@
           };
 
           this.isStarting = true;
+          this._keepErrorStatus = false;
+          dom.nativeVideo.hidden = true;
+          dom.readerEl.hidden = false;
           dom.scannerPlaceholder.hidden = true;
           this.updateStatusUI();
 
           const self = this;
-          // 在 User Gesture 同步堆疊內直接單次呼叫 html5Qr.start，避免前置非同步鏈或額外 getCameras 詢問權限
           let startPromise;
           try {
             startPromise = this.html5Qr.start(
@@ -3452,10 +3803,10 @@
             this.isStarting = false;
             this.isRunning = false;
             this.isPaused = false;
+            this.activeEngine = null;
             this.html5Qr = null;
+            this.reportCameraError(syncErr);
             this.updateStatusUI();
-            const syncMsg = syncErr && syncErr.message ? syncErr.message : String(syncErr);
-            showToast('無法開啟鏡頭：' + syncMsg + '（可改用照片掃碼或手動補登）', 'error');
             return;
           }
 
@@ -3463,13 +3814,14 @@
             self.isStarting = false;
             self.isRunning = true;
             self.isPaused = false;
-            self.applyContinuousFocus();
-            self.detectTorchCapability();
+            self.activeEngine = 'compat';
+            self.applyTrackCapabilities(null);
             self.updateStatusUI();
           }).catch(function (err) {
             self.isStarting = false;
             self.isRunning = false;
             self.isPaused = false;
+            self.activeEngine = null;
             try {
               if (self.html5Qr && typeof self.html5Qr.clear === 'function') {
                 Promise.resolve(self.html5Qr.clear()).catch(function () {});
@@ -3478,44 +3830,81 @@
               // 忽略清除例外
             }
             self.html5Qr = null;
+            self.reportCameraError(err);
             self.updateStatusUI();
-
-            const errName = (err && err.name) ? String(err.name) : '';
-            const rawMsg = (err && err.message) ? String(err.message) : String(err || '');
-            if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || /NotAllowedError|Permission denied|denied/i.test(rawMsg)) {
-              showToast('相機權限未允許，請重新點擊「啟動鏡頭」並選擇允許（或改用照片掃碼／手動補登）', 'warning');
-            } else if (errName === 'AbortError' || /AbortError|aborted|cancelled/i.test(rawMsg)) {
-              showToast('相機啟動已取消，請再試一次「啟動鏡頭」', 'warning');
-            } else {
-              showToast('無法開啟鏡頭：' + rawMsg + '（可改用照片掃碼或手動補登）', 'error');
-            }
           });
         },
 
-        stop: async function () {
-          if (!this.html5Qr || !this.isRunning) {
-            this.isRunning = false;
-            this.isPaused = false;
-            this.updateStatusUI();
-            return;
-          }
-          try {
-            if (this.torchOn) {
-              await this.setTorch(false);
-            }
-            await this.html5Qr.stop();
-            await this.html5Qr.clear();
-          } catch (_) {
-            // 安全忽略關閉時的狀態例外
-          } finally {
-            this.isRunning = false;
-            this.isPaused = false;
-            this.updateStatusUI();
+        start: function (cameraConfig) {
+          if (this.isStarting || this.isRunning) return;
+          const facingMode = (cameraConfig && typeof cameraConfig === 'object' && cameraConfig.facingMode)
+            ? cameraConfig.facingMode
+            : (this.currentFacingMode || 'environment');
+          this.currentFacingMode = facingMode;
+
+          if (this.shouldUseNative()) {
+            this.startNative(facingMode, false);
+          } else {
+            this.startCompat(cameraConfig || { facingMode: facingMode });
           }
         },
 
+        stop: async function () {
+          if (this.nativeRafId) {
+            window.cancelAnimationFrame(this.nativeRafId);
+            this.nativeRafId = 0;
+          }
+          this.nativeDetecting = false;
+
+          if (this.torchOn) {
+            try {
+              await this.setTorch(false);
+            } catch (_) {
+              // 忽略關閉手電筒例外
+            }
+          }
+
+          if (this.nativeStream) {
+            try {
+              this.nativeStream.getTracks().forEach(function (t) {
+                t.stop();
+              });
+            } catch (_) {
+              // 忽略停止 track 例外
+            }
+            this.nativeStream = null;
+            this.nativeTrack = null;
+          }
+
+          if (dom.nativeVideo) {
+            dom.nativeVideo.srcObject = null;
+            dom.nativeVideo.hidden = true;
+          }
+
+          if (this.html5Qr && this.activeEngine === 'compat') {
+            try {
+              await this.html5Qr.stop();
+              await this.html5Qr.clear();
+            } catch (_) {
+              // 安全忽略關閉時的狀態例外
+            }
+          }
+
+          this.isRunning = false;
+          this.isPaused = false;
+          this.activeEngine = null;
+          this._keepErrorStatus = false;
+          this.updateStatusUI();
+        },
+
         pause: function () {
-          if (!this.html5Qr || !this.isRunning) return;
+          if (!this.isRunning) return;
+          if (this.activeEngine === 'native') {
+            this.isPaused = true;
+            this.updateStatusUI();
+            return;
+          }
+          if (!this.html5Qr) return;
           try {
             const stateVal = this.html5Qr.getState ? this.html5Qr.getState() : 2;
             if (stateVal === 2) {
@@ -3529,7 +3918,13 @@
         },
 
         resume: function () {
-          if (!this.html5Qr || !this.isRunning) return;
+          if (!this.isRunning) return;
+          if (this.activeEngine === 'native') {
+            this.isPaused = false;
+            this.updateStatusUI();
+            return;
+          }
+          if (!this.html5Qr) return;
           try {
             const stateVal = this.html5Qr.getState ? this.html5Qr.getState() : 3;
             if (stateVal === 3) {
@@ -3562,61 +3957,28 @@
           showToast('已切換為' + (nextFacing === 'environment' ? '後鏡頭' : '前鏡頭'));
         },
 
-        detectTorchCapability: function () {
-          let supported = false;
-          try {
-            if (this.html5Qr && typeof this.html5Qr.getRunningTrackCameraCapabilities === 'function') {
-              const caps = this.html5Qr.getRunningTrackCameraCapabilities();
-              if (caps && typeof caps.torchFeature === 'function' && caps.torchFeature().isSupported()) {
-                supported = true;
-              }
-            }
-          } catch (_) {
-            // 繼續使用 video track 備援偵測
-          }
-
-          if (!supported) {
-            try {
-              const videoEl = document.querySelector('#reader video');
-              const track = videoEl && videoEl.srcObject ? videoEl.srcObject.getVideoTracks()[0] : null;
-              const trackCaps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
-              if (trackCaps && trackCaps.torch) {
-                supported = true;
-              }
-            } catch (_) {
-              supported = false;
-            }
-          }
-
-          this.torchSupported = supported;
-          this.torchOn = false;
-          dom.btnTorch.hidden = !supported;
-          dom.btnTorch.textContent = '🔦';
-        },
-
         setTorch: async function (enable) {
           if (!this.torchSupported) return;
           let applied = false;
 
           try {
-            if (this.html5Qr && typeof this.html5Qr.getRunningTrackCameraCapabilities === 'function') {
-              const caps = this.html5Qr.getRunningTrackCameraCapabilities();
-              if (caps && typeof caps.torchFeature === 'function' && caps.torchFeature().isSupported()) {
-                await caps.torchFeature().apply(enable);
-                applied = true;
-              }
+            const track = this.getActiveVideoTrack();
+            if (track && typeof track.applyConstraints === 'function') {
+              await track.applyConstraints({ advanced: [{ torch: enable }] });
+              applied = true;
             }
           } catch (_) {
             applied = false;
           }
 
-          if (!applied) {
+          if (!applied && this.activeEngine === 'compat') {
             try {
-              const videoEl = document.querySelector('#reader video');
-              const track = videoEl && videoEl.srcObject ? videoEl.srcObject.getVideoTracks()[0] : null;
-              if (track && typeof track.applyConstraints === 'function') {
-                await track.applyConstraints({ advanced: [{ torch: enable }] });
-                applied = true;
+              if (this.html5Qr && typeof this.html5Qr.getRunningTrackCameraCapabilities === 'function') {
+                const caps = this.html5Qr.getRunningTrackCameraCapabilities();
+                if (caps && typeof caps.torchFeature === 'function' && caps.torchFeature().isSupported()) {
+                  await caps.torchFeature().apply(enable);
+                  applied = true;
+                }
               }
             } catch (_) {
               applied = false;
@@ -3625,7 +3987,10 @@
 
           if (applied) {
             this.torchOn = enable;
-            dom.btnTorch.textContent = enable ? '💡' : '🔦';
+            const icon = enable ? '💡' : '🔦';
+            dom.btnTorch.textContent = icon;
+            dom.vfTorchBtn.textContent = icon;
+            dom.vfTorchBtn.classList.toggle('is-active', enable);
           } else {
             showToast('此裝置目前無法切換手電筒', 'warning');
           }
@@ -4553,6 +4918,12 @@
           });
         });
 
+        dom.vfZoomBtn.addEventListener('click', function () {
+          ScannerController.cycleZoom();
+        });
+        dom.vfTorchBtn.addEventListener('click', function () {
+          ScannerController.toggleTorch();
+        });
         dom.chkMultiFormat.addEventListener('change', function () {
           state.settings.multiFormat = dom.chkMultiFormat.checked;
           RecordManager.saveSettings();
@@ -4560,7 +4931,7 @@
           if (ScannerController.isRunning) {
             showToast('條碼格式設定已變更，請關閉並重新啟動鏡頭套用', 'warning');
           } else {
-            showToast(state.settings.multiFormat ? '已開啟多格式條碼辨識' : '已切換為僅辨識 QR Code（高速模式）');
+            showToast(state.settings.multiFormat ? '已開啟相容多格式模式' : '已切換為 QR 高速模式（支援時啟用原生極速）');
           }
         });
         dom.selectCooldown.addEventListener('change', function () {
@@ -4697,6 +5068,7 @@
 
       function init() {
         checkEnvironment();
+        ScannerController.probeNativeBarcodeDetector();
         updateNetworkStatusUI();
         window.addEventListener('online', updateNetworkStatusUI);
         window.addEventListener('offline', updateNetworkStatusUI);
