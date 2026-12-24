@@ -1,0 +1,103 @@
+<svg viewBox="0 0 512 512" width="512" height="512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BiOptic 倉庫掃碼 App Icon">
+  <defs>
+    <!-- 深海軍藍放射漸層背景 -->
+    <radialGradient id="bgGradB" cx="50%" cy="45%" r="72%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="55%" stop-color="#0F1F44"/>
+      <stop offset="100%" stop-color="#060E20"/>
+    </radialGradient>
+
+    <!-- BiOptic 紅環立體漸層 -->
+    <linearGradient id="ringGradB" x1="168" y1="138" x2="344" y2="314" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="50%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+
+    <!-- 地球海洋光學漸層（仿 BiOptic 藍地球發光感） -->
+    <radialGradient id="globeOcean" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="22%" stop-color="#7DD3FC"/>
+      <stop offset="58%" stop-color="#0284C7"/>
+      <stop offset="86%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0C2D6B"/>
+    </radialGradient>
+
+    <!-- 地球內部裁切 -->
+    <clipPath id="globeClip">
+      <circle cx="256" cy="226" r="68"/>
+    </clipPath>
+
+    <!-- 地球外圈柔和光澤 -->
+    <radialGradient id="globeHighlight" cx="34%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#E0F2FE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 滿版背景（Maskable 友善） -->
+  <rect width="512" height="512" fill="url(#bgGradB)"/>
+
+  <!-- 概念 B：高對比純白掃描準星角框（80% Maskable 安全區內） -->
+  <g stroke="#E2E8F0" stroke-width="22" stroke-linecap="square" fill="none">
+    <path d="M104,172 L104,104 L172,104"/>
+    <path d="M340,104 L408,104 L408,172"/>
+    <path d="M104,340 L104,408 L172,408"/>
+    <path d="M340,408 L408,408 L408,340"/>
+  </g>
+
+  <!-- 藍色地球核心（裁切於圓形內） -->
+  <g clip-path="url(#globeClip)">
+    <!-- 海洋基底 -->
+    <circle cx="256" cy="226" r="68" fill="url(#globeOcean)"/>
+
+    <!-- 細緻經緯線光學網格 -->
+    <g stroke="#E0F2FE" stroke-opacity="0.28" stroke-width="1.8" fill="none">
+      <ellipse cx="256" cy="226" rx="68" ry="22"/>
+      <ellipse cx="256" cy="226" rx="68" ry="44"/>
+      <ellipse cx="256" cy="226" rx="26" ry="68"/>
+      <ellipse cx="256" cy="226" rx="50" ry="68"/>
+      <line x1="256" y1="158" x2="256" y2="294"/>
+      <line x1="188" y1="226" x2="324" y2="226"/>
+    </g>
+
+    <!-- 風格化洲陸輪廓（亞太與歐非視角，呼應 BiOptic 地球視覺） -->
+    <g fill="#0C4A6E" fill-opacity="0.58">
+      <!-- 歐亞大陸上部 -->
+      <path d="M210,178 C222,168 242,165 260,171 C274,176 284,172 296,178 C306,184 304,196 293,202 C282,208 270,204 261,210 C252,216 244,210 238,202 C230,192 214,196 206,188 Z"/>
+      <!-- 東亞與南亞群島 -->
+      <path d="M276,208 C286,208 296,214 294,224 C292,232 282,236 274,230 C268,225 268,214 276,208 Z"/>
+      <path d="M298,218 C304,220 307,228 302,232 C298,235 294,228 298,218 Z"/>
+      <!-- 非洲與印度洋西側 -->
+      <path d="M206,204 C218,200 228,206 232,218 C236,230 228,244 224,258 C220,268 212,266 208,256 C204,244 196,234 198,220 C200,210 202,206 206,204 Z"/>
+      <!-- 澳洲與南太平洋 -->
+      <path d="M282,248 C294,244 308,250 308,262 C308,272 296,278 286,272 C278,267 274,253 282,248 Z"/>
+      <!-- 底部極地微光 -->
+      <path d="M222,282 C240,276 272,276 290,282 C278,292 234,292 222,282 Z" fill="#BAE6FD" fill-opacity="0.5"/>
+    </g>
+
+    <!-- 明亮海岸線光暈層 -->
+    <g fill="#E0F2FE" fill-opacity="0.32">
+      <path d="M236,184 C250,178 268,180 280,188 C272,196 254,198 242,192 Z"/>
+      <path d="M286,254 C294,252 300,256 299,262 C293,266 285,264 286,254 Z"/>
+    </g>
+
+    <!-- 光學高光與球體立體陰影 -->
+    <circle cx="256" cy="226" r="68" fill="url(#globeHighlight)"/>
+    <circle cx="256" cy="226" r="67" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- BiOptic 標誌性紅色圓環 -->
+  <circle cx="256" cy="226" r="82" stroke="url(#ringGradB)" stroke-width="26" fill="none"/>
+
+  <!-- 概念 B：底部幾何條碼區塊 -->
+  <g fill="#38BDF8">
+    <rect x="164" y="346" width="14" height="36" rx="3"/>
+    <rect x="188" y="346" width="28" height="36" rx="3"/>
+    <rect x="228" y="346" width="12" height="36" rx="3"/>
+    <rect x="252" y="346" width="32" height="36" rx="3"/>
+    <rect x="296" y="346" width="16" height="36" rx="3"/>
+    <rect x="324" y="346" width="24" height="36" rx="3"/>
+  </g>
+</svg>

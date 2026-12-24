@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="倉庫掃碼">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <title>倉庫條碼掃描作業</title>
   <style>
@@ -27,6 +28,10 @@
       --accent-green: #10b981;
       --accent-green-dark: #059669;
       --accent-green-bg: rgba(16, 185, 129, 0.14);
+      --accent-orange: #f97316;
+      --accent-orange-bg: rgba(249, 115, 22, 0.16);
+      --accent-cyan: #06b6d4;
+      --accent-cyan-bg: rgba(6, 182, 212, 0.16);
       --accent-amber: #f59e0b;
       --accent-amber-dark: #d97706;
       --accent-amber-bg: rgba(245, 158, 11, 0.14);
@@ -313,7 +318,67 @@
       margin-top: 12px;
     }
 
-    /* 目的快捷 Chips */
+    /* 目的快捷 Chips（含三組核心分色作業鈕） */
+    .primary-purpose-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .purpose-main-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .purpose-main-btn:active {
+      transform: scale(0.98);
+    }
+
+    .purpose-main-btn.theme-in {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .purpose-main-btn.theme-in.is-active {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #052e16;
+    }
+
+    .purpose-main-btn.theme-out {
+      border-color: rgba(249, 115, 22, 0.5);
+      color: #fdba74;
+    }
+
+    .purpose-main-btn.theme-out.is-active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #431407;
+    }
+
+    .purpose-main-btn.theme-ret {
+      border-color: rgba(6, 182, 212, 0.5);
+      color: #67e8f9;
+    }
+
+    .purpose-main-btn.theme-ret.is-active {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #083344;
+    }
+
     .chips-group {
       display: flex;
       flex-wrap: wrap;
@@ -588,14 +653,47 @@
 
     .export-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
 
     .export-grid .btn {
       font-size: 13.5px;
-      padding: 8px 6px;
+      padding: 8px 8px;
+    }
+
+    .btn-return-qr {
+      grid-column: 1 / -1;
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 48px;
+    }
+
+    .btn-return-qr:hover {
+      background: #f1f5f9;
+    }
+
+    .qr-badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qr-badge-count.is-zero {
+      background: #64748b;
     }
 
     /* 紀錄卡片列表 */
@@ -641,6 +739,13 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .record-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .record-purpose {
       display: inline-block;
       padding: 2px 8px;
@@ -651,6 +756,39 @@
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.35);
       white-space: nowrap;
+    }
+
+    .record-purpose.theme-out {
+      background: var(--accent-orange-bg);
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .record-purpose.theme-ret {
+      background: var(--accent-cyan-bg);
+      color: #67e8f9;
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+
+    .sync-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sync-tag.is-pending {
+      background: var(--accent-amber-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .sync-tag.is-synced {
+      background: rgba(107, 114, 128, 0.2);
+      color: #9ca3af;
+      border: 1px solid rgba(107, 114, 128, 0.35);
     }
 
     .record-item-code {
@@ -705,12 +843,20 @@
     }
 
     .qty-display {
-      min-width: 46px;
+      min-width: 56px;
       text-align: center;
       font-size: 18px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: #6ee7b7;
+    }
+
+    .qty-display.is-negative {
+      color: #fb923c;
+    }
+
+    .qty-display.is-return {
+      color: #67e8f9;
     }
 
     .btn-delete-card {
@@ -809,6 +955,202 @@
       color: #6ee7b7;
     }
 
+    .sheet-qty-preview {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--accent-green-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .sheet-qty-preview.theme-out {
+      background: var(--accent-orange-bg);
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .sheet-qty-preview.theme-ret {
+      background: var(--accent-cyan-bg);
+      color: #67e8f9;
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+
+    /* 純白高對比「回傳電腦 QR」彈窗（掃碼槍最佳化） */
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .qr-modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .qr-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .qr-modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .qr-modal-close {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qr-scope-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      margin-bottom: 10px;
+    }
+
+    .qr-scope-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #374151;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .qr-scope-btn.is-active {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .qr-meta-bar {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111827;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f3f4f6;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qr-quiet-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 24px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      min-height: 280px;
+    }
+
+    .qr-canvas {
+      display: block;
+      width: 280px;
+      height: 280px;
+      max-width: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #ffffff;
+    }
+
+    .qr-empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      color: #374151;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .qr-hint {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #374151;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    .qr-pager-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .qr-btn-light {
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid #9ca3af;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qr-btn-light:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .qr-btn-mark-synced {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 10px;
+      border: none;
+      background: #059669;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qr-btn-mark-synced:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .sheet-footer {
       display: grid;
       grid-template-columns: 1fr 1.6fr;
@@ -854,16 +1196,399 @@
       color: #fef2f2;
       border-color: var(--accent-red);
     }
+
+    /* =====================================================================
+     * Option B — 單手效率精簡版（BiOptic 品牌識別 ＋ 底部拇指熱區操作列）
+     * ===================================================================== */
+    :root {
+      --bg-page: #060e20;
+      --bg-card: #0f1a30;
+      --bg-elevated: #172540;
+      --bg-input: #091326;
+      --border: #223557;
+      --border-strong: #324a73;
+      --brand-crimson: #dc2626;
+      --brand-blue: #1d4ed8;
+      --brand-blue-hover: #2563eb;
+    }
+
+    .app-container {
+      padding-bottom: calc(258px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-header {
+      padding: 4px 2px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .brand-mark-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo-svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .app-title {
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-sound {
+      min-width: 44px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    /* 精簡單行作業人員列 */
+    .operator-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+
+    .operator-bar-icon {
+      font-size: 16px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .operator-bar .text-input {
+      background: transparent;
+      border: none;
+      min-height: 38px;
+      padding: 4px 0;
+      font-size: 15px;
+    }
+
+    .operator-bar .text-input:focus {
+      outline: none;
+    }
+
+    .operator-bar-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 精簡掃描觀景窗（含四角準星框） */
+    .viewfinder-wrap {
+      min-height: 156px;
+      background: #040a16;
+      border-color: var(--border);
+      margin-bottom: 10px;
+    }
+
+    .scanner-placeholder {
+      min-height: 156px;
+      padding: 16px;
+    }
+
+    .viewfinder-frame {
+      position: relative;
+      width: 260px;
+      max-width: 94%;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: #38bdf8;
+      border-style: solid;
+      border-width: 0;
+      pointer-events: none;
+    }
+
+    .vf-tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 4px; }
+    .vf-tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 4px; }
+    .vf-bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 4px; }
+    .vf-br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 4px; }
+
+    /* 精簡紀錄區標題與文字動作鈕 */
+    .records-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 10px;
+    }
+
+    .records-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .inline-export-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-link-action {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      min-height: 32px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .btn-link-action.is-danger {
+      color: #fca5a5;
+    }
+
+    /* 進階掃碼設定摺疊區 */
+    .advanced-options {
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .advanced-options summary {
+      cursor: pointer;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .advanced-options summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-options summary::after {
+      content: '▾';
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .advanced-options[open] summary::after {
+      content: '▴';
+    }
+
+    .advanced-options-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 單手底部固定拇指熱區 Dock */
+    .thumb-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 600px;
+      z-index: 30;
+      background: rgba(11, 20, 38, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 16px 16px 0 0;
+      padding: 10px calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.52);
+    }
+
+    .thumb-dock .segmented {
+      padding: 3px;
+    }
+
+    .thumb-dock .seg-btn {
+      min-height: 36px;
+      font-size: 13px;
+      padding: 4px 6px;
+    }
+
+    .thumb-dock .primary-purpose-grid {
+      margin-bottom: 0;
+      gap: 6px;
+    }
+
+    .thumb-dock .purpose-main-btn {
+      min-height: 44px;
+      font-size: 13.5px;
+      padding: 6px 4px;
+    }
+
+    .dock-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dock-chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-chips-scroll .chip {
+      min-height: 36px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dock-icon-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-dock-icon {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 4px 8px;
+      font-size: 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .dock-primary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 8px;
+    }
+
+    .dock-primary-actions .btn {
+      min-height: 50px;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 8px 10px;
+    }
+
+    .dock-scan-group {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dock-scan-group #btn-toggle-scan {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dock-scan-group #btn-stop-scan {
+      min-width: 58px;
+      padding: 8px 8px;
+      font-size: 13px;
+    }
+
+    .btn-return-qr-dock {
+      background: var(--brand-blue);
+      border-color: #3b82f6;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .btn-return-qr-dock:hover {
+      background: var(--brand-blue-hover);
+    }
+
+    .btn-return-qr-dock .qr-badge-count {
+      background: var(--brand-crimson);
+      color: #ffffff;
+    }
+
+    .btn-return-qr-dock .qr-badge-count.is-zero {
+      background: rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+    }
+
+    .thumb-dock .custom-purpose-box {
+      margin-top: 0;
+    }
+
+    .thumb-dock .manual-box {
+      margin-top: 0;
+    }
   </style>
 </head>
 <body>
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <div class="app-container">
-    <!-- 頂部標題與音效開關 -->
+    <!-- 頂部精簡品牌標題列（BiOptic 紅環藍地球標誌） -->
     <header class="app-header">
       <div class="brand-group">
-        <h1 class="app-title">倉庫條碼掃描作業</h1>
+        <div class="brand-mark-row">
+          <svg class="brand-logo-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BiOptic">
+            <defs>
+              <radialGradient id="hdrGlobeGrad" cx="40%" cy="35%" r="62%">
+                <stop offset="0%" stop-color="#BAE6FD"/>
+                <stop offset="40%" stop-color="#0284C7"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
+              </radialGradient>
+              <clipPath id="hdrGlobeClip">
+                <circle cx="14" cy="14" r="6.8"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#hdrGlobeClip)">
+              <circle cx="14" cy="14" r="6.8" fill="url(#hdrGlobeGrad)"/>
+              <ellipse cx="14" cy="14" rx="6.8" ry="2.4" stroke="#E0F2FE" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
+              <ellipse cx="14" cy="14" rx="2.8" ry="6.8" stroke="#E0F2FE" stroke-opacity="0.45" stroke-width="0.6" fill="none"/>
+              <path d="M9.5,11.2 C11.5,10 14,10.4 15.8,11.8 C14.6,13.2 12.2,13.6 10.6,12.8 Z" fill="#0C4A6E" fill-opacity="0.5"/>
+              <path d="M15.2,15.2 C16.6,14.8 18.2,15.5 18.4,16.8 C17.2,17.8 15.5,17.6 15.2,15.2 Z" fill="#0C4A6E" fill-opacity="0.5"/>
+            </g>
+            <circle cx="14" cy="14" r="9.6" stroke="#DC2626" stroke-width="2.9" fill="none"/>
+          </svg>
+          <h1 class="app-title">倉庫條碼掃描作業</h1>
+        </div>
         <div class="status-row">
           <span class="status-badge" id="camera-status-badge">
             <span class="status-dot"></span>
@@ -887,119 +1612,74 @@
       瀏覽器基於安全限制，要求必須使用 HTTPS（或本機 localhost）才能呼叫鏡頭。您仍可立即改用下方「選取照片掃碼」或「手動補登」功能進行測試與作業。
     </div>
 
-    <!-- 頂部免打字設定區 -->
-    <section class="card" aria-label="作業設定">
-      <div class="setting-block">
-        <label class="field-label" for="operator-input">作業人員（自動記憶）</label>
-        <input
-          type="text"
-          id="operator-input"
-          class="text-input"
-          placeholder="請輸入姓名或工號，例如：王小明"
-          autocomplete="name"
-        >
-      </div>
+    <!-- 精簡單行作業人員列 -->
+    <div class="operator-bar" aria-label="作業人員設定">
+      <span class="operator-bar-icon" aria-hidden="true">🪪</span>
+      <label class="operator-bar-label" for="operator-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">作業人員</label>
+      <input
+        type="text"
+        id="operator-input"
+        class="text-input"
+        placeholder="請輸入姓名或工號，例如：王小明"
+        autocomplete="name"
+      >
+      <span class="operator-bar-label">作業人員</span>
+    </div>
 
-      <div class="setting-block">
-        <span class="field-label">作業目的（點擊切換，支援自訂）</span>
-        <div class="chips-group" id="purpose-chips"></div>
-        <div class="custom-purpose-box" id="custom-purpose-box" hidden>
-          <input
-            type="text"
-            id="custom-purpose-input"
-            class="text-input"
-            placeholder="輸入新目的名稱"
-            maxlength="20"
-          >
-          <button type="button" class="btn btn-primary" id="btn-save-purpose">新增</button>
-          <button type="button" class="btn btn-ghost" id="btn-cancel-purpose">取消</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 相機掃描與雙作業模式區 -->
-    <section class="card" aria-label="條碼掃描區">
+    <!-- 精簡相機掃描觀景窗 -->
+    <section aria-label="條碼掃描區">
       <div class="viewfinder-wrap" id="viewfinder-wrap">
         <div id="reader"></div>
         <div class="scanner-placeholder" id="scanner-placeholder">
-          <div class="scanner-placeholder-icon">📷</div>
-          <div>點擊「啟動鏡頭」開啟後置相機掃描</div>
-          <div class="helper-text">支援 QR Code、Data Matrix、Code 128、Code 39、EAN-13</div>
+          <div class="viewfinder-frame">
+            <span class="vf-corner vf-tl"></span>
+            <span class="vf-corner vf-tr"></span>
+            <span class="vf-corner vf-bl"></span>
+            <span class="vf-corner vf-br"></span>
+            <div style="font-size:13.5px;font-weight:700;color:#cbd5e1;">點擊下方「啟動鏡頭」開始掃碼</div>
+            <div class="helper-text">支援 QR / Data Matrix / Code 128</div>
+          </div>
         </div>
         <div class="scan-flash" id="scan-flash"></div>
       </div>
 
       <!-- 專供照片掃碼使用的隱藏容器，避免影響即時鏡頭畫面 -->
       <div id="file-reader" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"></div>
-
-      <div class="controls-primary-row">
-        <button type="button" class="btn btn-primary" id="btn-toggle-scan">啟動鏡頭</button>
-        <button type="button" class="btn btn-danger" id="btn-stop-scan" hidden>關閉鏡頭</button>
-      </div>
-
-      <div class="controls-grid">
-        <button type="button" class="btn" id="btn-switch-camera" hidden>🔄 切換鏡頭</button>
-        <button type="button" class="btn" id="btn-torch" hidden>🔦 手電筒</button>
-        <button type="button" class="btn" id="btn-photo-scan">🖼️ 選取照片掃碼</button>
-        <button type="button" class="btn" id="btn-manual-toggle">⌨️ 手動補登</button>
-      </div>
       <input type="file" id="photo-input" accept="image/*" hidden>
-
-      <!-- 手動補登條碼測試區 -->
-      <div class="manual-box" id="manual-box" hidden>
-        <label class="field-label" for="manual-barcode-input">手動輸入條碼字串（自動套用多欄位解析）</label>
-        <div class="manual-input-row">
-          <input
-            type="text"
-            id="manual-barcode-input"
-            class="text-input"
-            placeholder="例如：MAT-001|LOT261201|2027-06-30|5"
-          >
-          <button type="button" class="btn btn-primary" id="btn-manual-submit">送出</button>
-        </div>
-        <div class="manual-actions-row">
-          <span class="helper-text">分隔符優先序：| 、 , 、 ;</span>
-          <button type="button" class="btn btn-ghost" id="btn-manual-blank">空白細項建檔</button>
-        </div>
-      </div>
-
-      <!-- 雙作業模式與防誤掃設定 -->
-      <div class="mode-section">
-        <span class="field-label">作業模式</span>
-        <div class="segmented" role="group" aria-label="掃描模式選擇">
-          <button type="button" class="seg-btn is-active" id="btn-mode-continuous">快速連掃（+1）</button>
-          <button type="button" class="seg-btn" id="btn-mode-confirm">逐筆確認（改數量／備註）</button>
-        </div>
-
-        <div class="mode-options">
-          <label class="checkbox-row" id="auto-merge-wrap">
-            <input type="checkbox" id="chk-auto-merge">
-            <span>同料號＋同批號＋同目的自動合併累加</span>
-          </label>
-
-          <div class="cooldown-row">
-            <label class="field-label" for="select-cooldown">防重掃冷卻時間</label>
-            <select id="select-cooldown" class="select-input">
-              <option value="1000">1000ms（1.0 秒）</option>
-              <option value="1500" selected>1500ms（1.5 秒）</option>
-              <option value="2500">2500ms（2.5 秒）</option>
-            </select>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- 紀錄清單與匯出區 -->
-    <section class="card" aria-label="掃描紀錄清單">
-      <div class="card-header">
-        <h2 class="card-title">掃描紀錄（最新在上）</h2>
-        <span class="summary-text" id="records-summary">共 0 筆｜總數量 0</span>
-      </div>
+    <!-- 進階掃碼設定（摺疊以保留紀錄可視空間） -->
+    <details class="advanced-options">
+      <summary>進階掃描設定（合併累加／防重掃冷卻）</summary>
+      <div class="advanced-options-body">
+        <label class="checkbox-row" id="auto-merge-wrap">
+          <input type="checkbox" id="chk-auto-merge">
+          <span>同料號＋同批號＋同效期＋同作業類型自動合併累加</span>
+        </label>
 
-      <div class="export-grid">
-        <button type="button" class="btn btn-primary" id="btn-export-csv">匯出 CSV</button>
-        <button type="button" class="btn" id="btn-copy-tsv">複製 TSV</button>
-        <button type="button" class="btn btn-danger" id="btn-clear-records">清空紀錄</button>
+        <div class="cooldown-row">
+          <label class="field-label" for="select-cooldown">防重掃冷卻時間</label>
+          <select id="select-cooldown" class="select-input">
+            <option value="1000">1000ms（1.0 秒）</option>
+            <option value="1500" selected>1500ms（1.5 秒）</option>
+            <option value="2500">2500ms（2.5 秒）</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <!-- 紀錄清單與精簡匯出列 -->
+    <section aria-label="掃描紀錄清單">
+      <div class="records-section-head">
+        <div class="records-head-left">
+          <h2 class="card-title">掃描紀錄</h2>
+          <span class="summary-text" id="records-summary">共 0 筆｜淨異動 0</span>
+        </div>
+        <div class="inline-export-actions">
+          <button type="button" class="btn-link-action" id="btn-export-csv">匯出 CSV</button>
+          <button type="button" class="btn-link-action" id="btn-copy-tsv">複製 TSV</button>
+          <button type="button" class="btn-link-action is-danger" id="btn-clear-records">清空紀錄</button>
+        </div>
       </div>
 
       <div class="records-list" id="records-list">
@@ -1007,6 +1687,72 @@
       </div>
     </section>
   </div>
+
+  <!-- Option B：單手效率底部拇指熱區操作列 -->
+  <footer class="thumb-dock" aria-label="單手快速操作列">
+    <!-- 手動補登條碼測試區（點擊手動鈕展開） -->
+    <div class="manual-box" id="manual-box" hidden>
+      <label class="field-label" for="manual-barcode-input">手動輸入條碼字串（自動套用多欄位解析）</label>
+      <div class="manual-input-row">
+        <input
+          type="text"
+          id="manual-barcode-input"
+          class="text-input"
+          placeholder="例如：MAT-001|LOT261201|2027-06-30|5"
+        >
+        <button type="button" class="btn btn-primary" id="btn-manual-submit">送出</button>
+      </div>
+      <div class="manual-actions-row">
+        <span class="helper-text">分隔符優先序：| 、 , 、 ;</span>
+        <button type="button" class="btn btn-ghost" id="btn-manual-blank">空白細項建檔</button>
+      </div>
+    </div>
+
+    <!-- 自訂目的輸入框（點擊 + 自訂 展開） -->
+    <div class="custom-purpose-box" id="custom-purpose-box" hidden>
+      <input
+        type="text"
+        id="custom-purpose-input"
+        class="text-input"
+        placeholder="輸入新目的名稱"
+        maxlength="20"
+      >
+      <button type="button" class="btn btn-primary" id="btn-save-purpose">新增</button>
+      <button type="button" class="btn btn-ghost" id="btn-cancel-purpose">取消</button>
+    </div>
+
+    <!-- 雙作業模式切換 -->
+    <div class="segmented" role="group" aria-label="掃描模式選擇">
+      <button type="button" class="seg-btn is-active" id="btn-mode-continuous">快速連掃（±1）</button>
+      <button type="button" class="seg-btn" id="btn-mode-confirm">逐筆確認（改數量／備註）</button>
+    </div>
+
+    <!-- 三組高辨識度正負值作業鈕 -->
+    <div class="primary-purpose-grid" id="primary-purpose-buttons"></div>
+
+    <!-- 次要目的 Chips ＋ 快速工具圖示鈕 -->
+    <div class="dock-tools-row">
+      <div class="dock-chips-scroll" id="purpose-chips"></div>
+      <div class="dock-icon-tools">
+        <button type="button" class="btn btn-dock-icon" id="btn-switch-camera" aria-label="切換鏡頭" title="切換鏡頭" hidden>🔄</button>
+        <button type="button" class="btn btn-dock-icon" id="btn-torch" aria-label="手電筒" title="手電筒" hidden>🔦</button>
+        <button type="button" class="btn btn-dock-icon" id="btn-photo-scan" aria-label="選取照片掃碼" title="選取照片掃碼">🖼️</button>
+        <button type="button" class="btn btn-dock-icon" id="btn-manual-toggle" aria-label="手動補登" title="手動補登">⌨️</button>
+      </div>
+    </div>
+
+    <!-- 主拇指操作配對：啟動鏡頭 ＋ 回傳電腦 QR -->
+    <div class="dock-primary-actions">
+      <div class="dock-scan-group">
+        <button type="button" class="btn btn-primary" id="btn-toggle-scan">啟動鏡頭</button>
+        <button type="button" class="btn btn-danger" id="btn-stop-scan" hidden>關閉</button>
+      </div>
+      <button type="button" class="btn btn-return-qr-dock" id="btn-open-return-qr">
+        <span>回傳電腦 QR</span>
+        <span class="qr-badge-count is-zero" id="return-qr-badge">0</span>
+      </button>
+    </div>
+  </footer>
 
   <!-- 底部單手操作抽屜（逐筆確認／編輯紀錄） -->
   <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
@@ -1036,7 +1782,7 @@
     </div>
 
     <div class="sheet-field">
-      <label class="field-label" for="sheet-qty">數量</label>
+      <label class="field-label" for="sheet-qty">數量（請輸入正整數，系統自動換算正負值）</label>
       <input
         type="number"
         id="sheet-qty"
@@ -1052,6 +1798,7 @@
         <button type="button" class="btn" id="btn-qty-plus-5">+5</button>
         <button type="button" class="btn" id="btn-qty-plus-10">+10</button>
       </div>
+      <div class="sheet-qty-preview" id="sheet-qty-preview">本次異動：進料 +1</div>
     </div>
 
     <div class="sheet-field">
@@ -1065,8 +1812,42 @@
     </div>
   </div>
 
-  <!-- 本地離線封裝版 html5-qrcode 掃碼引擎 -->
+  <!-- 純白高對比「回傳電腦 QR」分頁彈窗 -->
+  <div class="qr-modal-backdrop" id="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+    <div class="qr-modal-card">
+      <div class="qr-modal-header">
+        <h2 class="qr-modal-title" id="qr-modal-title">回傳電腦 QR Code</h2>
+        <button type="button" class="qr-modal-close" id="btn-close-qr-modal" aria-label="關閉視窗">×</button>
+      </div>
+
+      <div class="qr-scope-switch" role="group" aria-label="回傳範圍切換">
+        <button type="button" class="qr-scope-btn is-active" id="btn-qr-scope-pending">僅待回傳</button>
+        <button type="button" class="qr-scope-btn" id="btn-qr-scope-all">全部紀錄（重印用）</button>
+      </div>
+
+      <div class="qr-meta-bar" id="qr-meta-bar">第 0 / 0 頁</div>
+
+      <div class="qr-quiet-zone" id="qr-quiet-zone">
+        <canvas id="return-qr-canvas" class="qr-canvas" width="280" height="280"></canvas>
+        <div class="qr-empty-box" id="qr-empty-box" hidden>目前無待回傳紀錄</div>
+      </div>
+
+      <div class="qr-hint">
+        請調高手機亮度；電腦游標點進 Excel 接收格並確認輸入法為英文半形後，用掃碼槍對準螢幕掃描。
+      </div>
+
+      <div class="qr-pager-row">
+        <button type="button" class="qr-btn-light" id="btn-qr-prev">上一頁</button>
+        <button type="button" class="qr-btn-light" id="btn-qr-next">下一頁</button>
+      </div>
+
+      <button type="button" class="qr-btn-mark-synced" id="btn-qr-mark-synced">標記本批已回傳</button>
+    </div>
+  </div>
+
+  <!-- 本地離線封裝版 html5-qrcode 掃碼引擎與 qrcode-generator 生成庫 -->
   <script src="./vendor/html5-qrcode.min.js"></script>
+  <script src="./vendor/qrcode.min.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1079,14 +1860,17 @@
         settings: 'wh_scanner_settings_v1'
       };
 
-      const DEFAULT_PURPOSES = [
-        '生產領料',
-        'QC 抽驗',
-        '研發領用',
-        '進料驗收',
-        '盤點確認',
-        '損耗補料'
+      const PRIMARY_PURPOSES = [
+        { name: '進料', label: '進料 (+)', theme: 'in' },
+        { name: '領料', label: '領料 (-)', theme: 'out' },
+        { name: '產線退料', label: '產線退料 (+)', theme: 'ret' }
       ];
+
+      const SECONDARY_PURPOSES = [
+        '盤點'
+      ];
+
+      const DEFAULT_PURPOSES = PRIMARY_PURPOSES.map(function (p) { return p.name; }).concat(SECONDARY_PURPOSES);
 
       const CSV_HEADERS = [
         '時間',
@@ -1102,7 +1886,7 @@
 
       const DEFAULT_SETTINGS = {
         operator: '',
-        purpose: DEFAULT_PURPOSES[0],
+        purpose: PRIMARY_PURPOSES[0].name,
         customPurposes: [],
         mode: 'continuous', // 'continuous'（快速連掃）| 'confirm'（逐筆確認）
         autoMerge: true,
@@ -1123,6 +1907,7 @@
         btnSoundToggle: document.getElementById('btn-sound-toggle'),
         envWarning: document.getElementById('env-warning'),
         operatorInput: document.getElementById('operator-input'),
+        primaryPurposeButtons: document.getElementById('primary-purpose-buttons'),
         purposeChips: document.getElementById('purpose-chips'),
         customPurposeBox: document.getElementById('custom-purpose-box'),
         customPurposeInput: document.getElementById('custom-purpose-input'),
@@ -1148,6 +1933,8 @@
         chkAutoMerge: document.getElementById('chk-auto-merge'),
         selectCooldown: document.getElementById('select-cooldown'),
         recordsSummary: document.getElementById('records-summary'),
+        btnOpenReturnQr: document.getElementById('btn-open-return-qr'),
+        returnQrBadge: document.getElementById('return-qr-badge'),
         btnExportCsv: document.getElementById('btn-export-csv'),
         btnCopyTsv: document.getElementById('btn-copy-tsv'),
         btnClearRecords: document.getElementById('btn-clear-records'),
@@ -1165,9 +1952,20 @@
         btnQtyPlus1: document.getElementById('btn-qty-plus-1'),
         btnQtyPlus5: document.getElementById('btn-qty-plus-5'),
         btnQtyPlus10: document.getElementById('btn-qty-plus-10'),
+        sheetQtyPreview: document.getElementById('sheet-qty-preview'),
         sheetNote: document.getElementById('sheet-note'),
         btnSheetCancel: document.getElementById('btn-sheet-cancel'),
-        btnSheetConfirm: document.getElementById('btn-sheet-confirm')
+        btnSheetConfirm: document.getElementById('btn-sheet-confirm'),
+        qrModalBackdrop: document.getElementById('qr-modal-backdrop'),
+        btnCloseQrModal: document.getElementById('btn-close-qr-modal'),
+        btnQrScopePending: document.getElementById('btn-qr-scope-pending'),
+        btnQrScopeAll: document.getElementById('btn-qr-scope-all'),
+        qrMetaBar: document.getElementById('qr-meta-bar'),
+        returnQrCanvas: document.getElementById('return-qr-canvas'),
+        qrEmptyBox: document.getElementById('qr-empty-box'),
+        btnQrPrev: document.getElementById('btn-qr-prev'),
+        btnQrNext: document.getElementById('btn-qr-next'),
+        btnQrMarkSynced: document.getElementById('btn-qr-mark-synced')
       };
 
       /* =====================================================================
@@ -1203,6 +2001,172 @@
 
       function generateRecordId() {
         return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      const UID_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+      function generateShortUid(existingSet) {
+        for (let attempt = 0; attempt < 100; attempt += 1) {
+          let uid = '';
+          for (let i = 0; i < 6; i += 1) {
+            uid += UID_ALPHABET.charAt(Math.floor(Math.random() * UID_ALPHABET.length));
+          }
+          if (!existingSet || !existingSet.has(uid)) {
+            if (existingSet) existingSet.add(uid);
+            return uid;
+          }
+        }
+        return (Date.now().toString(36) + '000000').slice(-6).toLowerCase();
+      }
+
+      /* =====================================================================
+       * 作業類型方向與正負值（±）庫存異動輔助函式
+       * ===================================================================== */
+      function getPurposeSign(purpose) {
+        const text = String(purpose || '');
+        if (/領料|出庫/.test(text)) {
+          return -1;
+        }
+        return 1;
+      }
+
+      function getPurposeTheme(purpose) {
+        const text = String(purpose || '');
+        if (/領料|出庫/.test(text)) return 'out';
+        if (/退料|退庫/.test(text)) return 'ret';
+        return 'in';
+      }
+
+      function computeSignedQty(absQty, purpose) {
+        const parsed = Math.abs(Math.round(Number(absQty)));
+        const safeAbs = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+        return safeAbs * getPurposeSign(purpose);
+      }
+
+      function getSignedQty(rec) {
+        if (!rec) return 0;
+        const sign = getPurposeSign(rec.purpose);
+        const raw = Number(rec.qty);
+        const abs = Number.isFinite(raw) && raw !== 0 ? Math.abs(raw) : 1;
+        return abs * sign;
+      }
+
+      function formatSignedQty(signedQty) {
+        const num = Number(signedQty) || 0;
+        if (num > 0) return '+' + num;
+        return String(num);
+      }
+
+      /* =====================================================================
+       * WHQR1 單行純 ASCII 封包編碼與自動分頁引擎
+       * ===================================================================== */
+      function formatCompactTimestamp(timestampStr) {
+        const str = String(timestampStr || '').trim();
+        const match = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{1,2})/);
+        if (match) {
+          return (
+            match[1].slice(-2) +
+            pad2(Number(match[2])) +
+            pad2(Number(match[3])) +
+            pad2(Number(match[4])) +
+            pad2(Number(match[5]))
+          );
+        }
+        const now = new Date();
+        return (
+          String(now.getFullYear()).slice(-2) +
+          pad2(now.getMonth() + 1) +
+          pad2(now.getDate()) +
+          pad2(now.getHours()) +
+          pad2(now.getMinutes())
+        );
+      }
+
+      function encodeAsciiSafe(str) {
+        if (str === null || str === undefined) return '';
+        const cleaned = String(str).replace(/[\r\n]+/g, '');
+        return cleaned.replace(/[^A-Za-z0-9\-_.\/:+]/g, function (ch) {
+          const encoded = encodeURIComponent(ch);
+          if (encoded === ch) {
+            return '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
+          }
+          return encoded;
+        });
+      }
+
+      function mapPurposeToCode(purpose) {
+        const text = String(purpose || '').trim();
+        if (/進料|入庫/.test(text)) return 'IN';
+        if (/領料|出庫/.test(text)) return 'OUT';
+        if (/退料|退庫/.test(text)) return 'RET';
+        if (/盤點/.test(text)) return 'CHK';
+        if (/移倉|調撥/.test(text)) return 'TRN';
+        return encodeAsciiSafe(text);
+      }
+
+      function buildReturnQrBatches(records, operatorName, maxChars) {
+        const limit = Number(maxChars) > 0 ? Number(maxChars) : 600;
+        const list = Array.isArray(records) ? records : [];
+        if (list.length === 0) return [];
+
+        const opEncoded = encodeAsciiSafe(String(operatorName || '').trim());
+        const headerEstimateLen = ('WHQR1|99/99|' + opEncoded + '|').length;
+
+        const pages = [];
+        let currentEntries = [];
+        let currentRecords = [];
+        let currentBodyLen = 0;
+
+        list.forEach(function (rec) {
+          const signed = getSignedQty(rec);
+          const entry = [
+            encodeAsciiSafe(rec.uid || ''),
+            formatCompactTimestamp(rec.timestamp),
+            mapPurposeToCode(rec.purpose),
+            encodeAsciiSafe(rec.itemCode || ''),
+            encodeAsciiSafe(rec.batchNo || ''),
+            encodeAsciiSafe(rec.expiryDate || ''),
+            encodeAsciiSafe(formatSignedQty(signed)),
+            encodeAsciiSafe(rec.note || '')
+          ].join(';');
+
+          const separatorLen = currentEntries.length > 0 ? 1 : 0;
+          if (
+            currentEntries.length > 0 &&
+            headerEstimateLen + currentBodyLen + separatorLen + entry.length > limit
+          ) {
+            pages.push({
+              entries: currentEntries,
+              records: currentRecords
+            });
+            currentEntries = [];
+            currentRecords = [];
+            currentBodyLen = 0;
+          }
+
+          currentBodyLen += (currentEntries.length > 0 ? 1 : 0) + entry.length;
+          currentEntries.push(entry);
+          currentRecords.push(rec);
+        });
+
+        if (currentEntries.length > 0) {
+          pages.push({
+            entries: currentEntries,
+            records: currentRecords
+          });
+        }
+
+        const total = pages.length;
+        return pages.map(function (pageObj, idx) {
+          const pageNo = idx + 1;
+          const payload = 'WHQR1|' + pageNo + '/' + total + '|' + opEncoded + '|' + pageObj.entries.join('~');
+          return {
+            page: pageNo,
+            total: total,
+            payload: payload,
+            records: pageObj.records
+          };
+        });
       }
 
       function escapeCsvCell(value) {
@@ -1382,6 +2346,36 @@
       const loadedSettings = loadJson(STORAGE_KEYS.settings, {});
       const loadedRecords = loadJson(STORAGE_KEYS.records, []);
 
+      function normalizeLoadedRecords(rawList) {
+        const list = Array.isArray(rawList) ? rawList : [];
+        const uidSet = new Set();
+        let mutated = false;
+
+        list.forEach(function (rec) {
+          if (rec && typeof rec.uid === 'string' && /^[0-9a-z]{6}$/.test(rec.uid) && !uidSet.has(rec.uid)) {
+            uidSet.add(rec.uid);
+          }
+        });
+
+        const normalized = list.map(function (rec) {
+          const item = Object.assign({}, rec);
+          if (!item.uid || !/^[0-9a-z]{6}$/.test(item.uid)) {
+            item.uid = generateShortUid(uidSet);
+            mutated = true;
+          }
+          if (typeof item.synced !== 'boolean') {
+            item.synced = false;
+            mutated = true;
+          }
+          return item;
+        });
+
+        if (mutated) {
+          saveJson(STORAGE_KEYS.records, normalized);
+        }
+        return normalized;
+      }
+
       const state = {
         settings: Object.assign({}, DEFAULT_SETTINGS, loadedSettings, {
           customPurposes: Array.isArray(loadedSettings && loadedSettings.customPurposes)
@@ -1391,7 +2385,7 @@
             ? Number(loadedSettings.cooldownMs)
             : 1500
         }),
-        records: Array.isArray(loadedRecords) ? loadedRecords : [],
+        records: normalizeLoadedRecords(loadedRecords),
         sheetContext: null // { mode: 'create'|'edit', recordId, rawText, purpose, shouldResume }
       };
 
@@ -1404,51 +2398,69 @@
           saveJson(STORAGE_KEYS.records, state.records);
         },
 
+        getExistingUidSet: function () {
+          const set = new Set();
+          state.records.forEach(function (r) {
+            if (r && r.uid) set.add(r.uid);
+          });
+          return set;
+        },
+
+        getPendingRecords: function () {
+          return state.records.filter(function (r) {
+            return !r.synced;
+          });
+        },
+
         addOrMerge: function (payload, allowMerge) {
           const nowStamp = formatLocalTimestamp();
-          const qtyToAdd = Number(payload.qty) > 0 ? Number(payload.qty) : 1;
+          const purpose = payload.purpose || state.settings.purpose;
+          const absQtyToAdd = Math.max(1, Math.abs(Math.round(Number(payload.qty) || 1)));
+          const signedDelta = computeSignedQty(absQtyToAdd, purpose);
 
           if (allowMerge) {
             const matchIdx = state.records.findIndex(function (rec) {
               return (
                 rec.itemCode === payload.itemCode &&
                 (rec.batchNo || '') === (payload.batchNo || '') &&
-                rec.purpose === payload.purpose
+                (rec.expiryDate || '') === (payload.expiryDate || '') &&
+                rec.purpose === purpose
               );
             });
 
             if (matchIdx !== -1) {
               const target = state.records[matchIdx];
-              target.qty = Number(target.qty || 0) + qtyToAdd;
+              const currentSigned = getSignedQty(target);
+              target.qty = currentSigned + signedDelta;
               target.timestamp = nowStamp;
-              if (payload.expiryDate && !target.expiryDate) {
-                target.expiryDate = payload.expiryDate;
-              }
+              target.synced = false;
               state.records.splice(matchIdx, 1);
               state.records.unshift(target);
               this.saveRecords();
               this.render();
-              return { record: target, merged: true };
+              return { record: target, merged: true, signedDelta: signedDelta };
             }
           }
 
           const newRecord = {
             id: generateRecordId(),
+            uid: generateShortUid(this.getExistingUidSet()),
+            synced: false,
             timestamp: nowStamp,
             operator: state.settings.operator.trim(),
-            purpose: payload.purpose || state.settings.purpose,
+            purpose: purpose,
             rawText: payload.rawText || payload.itemCode,
             itemCode: payload.itemCode,
             batchNo: payload.batchNo || '',
             expiryDate: payload.expiryDate || '',
-            qty: qtyToAdd,
+            qty: signedDelta,
             note: payload.note || ''
           };
 
           state.records.unshift(newRecord);
           this.saveRecords();
           this.render();
-          return { record: newRecord, merged: false };
+          return { record: newRecord, merged: false, signedDelta: signedDelta };
         },
 
         updateRecord: function (id, updates) {
@@ -1458,19 +2470,35 @@
           target.itemCode = updates.itemCode;
           target.batchNo = updates.batchNo || '';
           target.expiryDate = updates.expiryDate || '';
-          target.qty = Math.max(1, Number(updates.qty) || 1);
+          target.qty = computeSignedQty(updates.qty, target.purpose);
           target.note = updates.note || '';
+          target.synced = false;
           this.saveRecords();
           this.render();
           return target;
         },
 
-        adjustQty: function (id, delta) {
+        adjustQty: function (id, absDelta) {
           const target = state.records.find(function (r) { return r.id === id; });
           if (!target) return;
-          const next = Math.max(1, Number(target.qty || 1) + delta);
-          if (next === target.qty) return;
-          target.qty = next;
+          const currentAbs = Math.abs(getSignedQty(target));
+          const nextAbs = Math.max(1, currentAbs + absDelta);
+          if (nextAbs === currentAbs) return;
+          target.qty = computeSignedQty(nextAbs, target.purpose);
+          target.synced = false;
+          this.saveRecords();
+          this.render();
+        },
+
+        markRecordsSynced: function (targetRecords) {
+          const idSet = new Set(
+            (targetRecords || []).map(function (r) { return r.id; })
+          );
+          state.records.forEach(function (rec) {
+            if (idSet.has(rec.id)) {
+              rec.synced = true;
+            }
+          });
           this.saveRecords();
           this.render();
         },
@@ -1490,7 +2518,7 @@
               r.itemCode || '',
               r.batchNo || '',
               r.expiryDate || '',
-              r.qty === undefined ? 1 : r.qty,
+              getSignedQty(r),
               r.note || '',
               r.rawText || ''
             ];
@@ -1588,11 +2616,14 @@
 
         render: function () {
           const totalRecords = state.records.length;
-          const totalQty = state.records.reduce(function (sum, r) {
-            return sum + (Number(r.qty) || 0);
+          const netQty = state.records.reduce(function (sum, r) {
+            return sum + getSignedQty(r);
           }, 0);
+          const pendingCount = this.getPendingRecords().length;
 
-          dom.recordsSummary.textContent = '共 ' + totalRecords + ' 筆｜總數量 ' + totalQty;
+          dom.recordsSummary.textContent = '共 ' + totalRecords + ' 筆｜淨異動 ' + formatSignedQty(netQty);
+          dom.returnQrBadge.textContent = String(pendingCount);
+          dom.returnQrBadge.classList.toggle('is-zero', pendingCount === 0);
           dom.recordsList.innerHTML = '';
 
           if (totalRecords === 0) {
@@ -1604,6 +2635,9 @@
           }
 
           state.records.forEach(function (rec) {
+            const signedQty = getSignedQty(rec);
+            const theme = getPurposeTheme(rec.purpose);
+
             const card = document.createElement('article');
             card.className = 'record-card';
             card.addEventListener('click', function () {
@@ -1614,7 +2648,7 @@
                 itemCode: rec.itemCode,
                 batchNo: rec.batchNo || '',
                 expiryDate: rec.expiryDate || '',
-                qty: rec.qty || 1,
+                qty: Math.abs(signedQty),
                 note: rec.note || '',
                 purpose: rec.purpose || state.settings.purpose,
                 shouldResume: false
@@ -1628,12 +2662,21 @@
             timeEl.className = 'record-time';
             timeEl.textContent = rec.timestamp + (rec.operator ? '｜' + rec.operator : '');
 
+            const badgesWrap = document.createElement('div');
+            badgesWrap.className = 'record-badges';
+
+            const syncTag = document.createElement('span');
+            syncTag.className = 'sync-tag ' + (rec.synced ? 'is-synced' : 'is-pending');
+            syncTag.textContent = rec.synced ? '已回傳' : '待回傳';
+
             const purposeEl = document.createElement('span');
-            purposeEl.className = 'record-purpose';
+            purposeEl.className = 'record-purpose' + (theme === 'out' ? ' theme-out' : theme === 'ret' ? ' theme-ret' : '');
             purposeEl.textContent = rec.purpose || '';
 
+            badgesWrap.appendChild(syncTag);
+            badgesWrap.appendChild(purposeEl);
             top.appendChild(timeEl);
-            top.appendChild(purposeEl);
+            top.appendChild(badgesWrap);
             card.appendChild(top);
 
             const codeEl = document.createElement('div');
@@ -1674,21 +2717,21 @@
             btnMinus.type = 'button';
             btnMinus.className = 'btn btn-step';
             btnMinus.textContent = '−';
-            btnMinus.setAttribute('aria-label', '減少數量');
+            btnMinus.setAttribute('aria-label', '減少絕對數量');
             btnMinus.addEventListener('click', function (ev) {
               ev.stopPropagation();
               RecordManager.adjustQty(rec.id, -1);
             });
 
             const qtySpan = document.createElement('span');
-            qtySpan.className = 'qty-display';
-            qtySpan.textContent = String(rec.qty || 1);
+            qtySpan.className = 'qty-display' + (signedQty < 0 ? ' is-negative' : theme === 'ret' ? ' is-return' : '');
+            qtySpan.textContent = formatSignedQty(signedQty);
 
             const btnPlus = document.createElement('button');
             btnPlus.type = 'button';
             btnPlus.className = 'btn btn-step';
             btnPlus.textContent = '+';
-            btnPlus.setAttribute('aria-label', '增加數量');
+            btnPlus.setAttribute('aria-label', '增加絕對數量');
             btnPlus.addEventListener('click', function (ev) {
               ev.stopPropagation();
               RecordManager.adjustQty(rec.id, 1);
@@ -1791,7 +2834,7 @@
             dom.btnTorch.hidden = true;
             this.torchSupported = false;
             this.torchOn = false;
-            dom.btnTorch.textContent = '🔦 手電筒';
+            dom.btnTorch.textContent = '🔦';
           }
 
           dom.btnSwitchCamera.hidden = !(this.isRunning && this.cameras.length > 1);
@@ -1955,7 +2998,7 @@
           this.torchSupported = supported;
           this.torchOn = false;
           dom.btnTorch.hidden = !supported;
-          dom.btnTorch.textContent = '🔦 手電筒';
+          dom.btnTorch.textContent = '🔦';
         },
 
         setTorch: async function (enable) {
@@ -1989,7 +3032,7 @@
 
           if (applied) {
             this.torchOn = enable;
-            dom.btnTorch.textContent = enable ? '💡 關閉補光' : '🔦 手電筒';
+            dom.btnTorch.textContent = enable ? '💡' : '🔦';
           } else {
             showToast('此裝置目前無法切換手電筒', 'warning');
           }
@@ -2069,9 +3112,10 @@
           AudioFeedback.flash();
 
           const batchInfo = parsed.batchNo ? '（批號 ' + parsed.batchNo + '）' : '';
+          const recSigned = getSignedQty(result.record);
           const actionHint = result.merged
-            ? '已累加至 ' + result.record.qty
-            : '已入帳 +' + parsed.qty;
+            ? '已累加至 ' + result.record.purpose + ' ' + formatSignedQty(recSigned)
+            : '已入帳 ' + result.record.purpose + ' ' + formatSignedQty(result.signedDelta);
           showToast(actionHint + '：' + parsed.itemCode + batchInfo);
         } else {
           // 模式 B：逐筆確認，先暫停鏡頭並彈出底部抽屜
@@ -2102,17 +3146,32 @@
       /* =====================================================================
        * 底部單手確認抽屜（Bottom Sheet）控制
        * ===================================================================== */
+      function updateSheetQtyPreview() {
+        const purpose = (state.sheetContext && state.sheetContext.purpose) || state.settings.purpose;
+        const absVal = Math.max(1, Math.abs(Math.round(Number(dom.sheetQty.value) || 1)));
+        const signed = computeSignedQty(absVal, purpose);
+        const theme = getPurposeTheme(purpose);
+
+        dom.sheetQtyPreview.textContent = '本次異動：' + purpose + ' ' + formatSignedQty(signed);
+        dom.sheetQtyPreview.className = 'sheet-qty-preview' + (theme === 'out' ? ' theme-out' : theme === 'ret' ? ' theme-ret' : '');
+      }
+
       function openBottomSheet(ctx) {
         state.sheetContext = ctx;
+        const purpose = ctx.purpose || state.settings.purpose;
+        const theme = getPurposeTheme(purpose);
+
         dom.sheetTitle.textContent = ctx.mode === 'edit' ? '編輯掃描紀錄' : '確認掃描資料';
         dom.btnSheetConfirm.textContent = ctx.mode === 'edit' ? '儲存修改' : '確認入帳';
-        dom.sheetPurposeBadge.textContent = ctx.purpose || state.settings.purpose;
+        dom.sheetPurposeBadge.textContent = purpose;
+        dom.sheetPurposeBadge.className = 'record-purpose' + (theme === 'out' ? ' theme-out' : theme === 'ret' ? ' theme-ret' : '');
         dom.sheetRawText.textContent = '原始條碼：' + (ctx.rawText || '手動建檔');
         dom.sheetItemCode.value = ctx.itemCode || '';
         dom.sheetBatchNo.value = ctx.batchNo || '';
         dom.sheetExpiryDate.value = ctx.expiryDate || '';
-        dom.sheetQty.value = String(Math.max(1, Number(ctx.qty) || 1));
+        dom.sheetQty.value = String(Math.max(1, Math.abs(Math.round(Number(ctx.qty) || 1))));
         dom.sheetNote.value = ctx.note || '';
+        updateSheetQtyPreview();
 
         dom.sheetBackdrop.hidden = false;
         dom.bottomSheet.hidden = false;
@@ -2134,6 +3193,7 @@
         const current = parseInt(dom.sheetQty.value, 10);
         const base = Number.isFinite(current) && current > 0 ? current : 1;
         dom.sheetQty.value = String(Math.max(1, base + delta));
+        updateSheetQtyPreview();
       }
 
       function confirmBottomSheet() {
@@ -2146,42 +3206,195 @@
           return;
         }
 
-        const qty = Math.max(1, Number(dom.sheetQty.value) || 1);
+        const absQty = Math.max(1, Math.abs(Math.round(Number(dom.sheetQty.value) || 1)));
+        const purpose = state.sheetContext.purpose || state.settings.purpose;
+        const signedQty = computeSignedQty(absQty, purpose);
         const payload = {
           rawText: state.sheetContext.rawText || itemCode,
           itemCode: itemCode,
           batchNo: dom.sheetBatchNo.value.trim(),
           expiryDate: dom.sheetExpiryDate.value.trim(),
-          qty: qty,
+          qty: absQty,
           note: dom.sheetNote.value.trim(),
-          purpose: state.sheetContext.purpose || state.settings.purpose
+          purpose: purpose
         };
 
         if (state.sheetContext.mode === 'edit' && state.sheetContext.recordId) {
           RecordManager.updateRecord(state.sheetContext.recordId, payload);
-          showToast('已更新紀錄：' + itemCode);
+          showToast('已更新紀錄：' + itemCode + '（' + formatSignedQty(signedQty) + '）');
         } else {
           RecordManager.addOrMerge(payload, false);
-          showToast('已確認入帳：' + itemCode + ' × ' + qty);
+          showToast('已確認入帳：' + itemCode + '（' + purpose + ' ' + formatSignedQty(signedQty) + '）');
         }
 
         closeBottomSheet();
       }
 
       /* =====================================================================
-       * 設定區 UI 渲染（作業目的 Chips、模式切換、音效狀態）
+       * 純白高對比「回傳電腦 QR」分頁彈窗模組
+       * ===================================================================== */
+      const ReturnQrModal = {
+        scope: 'pending', // 'pending' | 'all'
+        batches: [],
+        currentIndex: 0,
+        targetRecords: [],
+
+        open: function () {
+          this.scope = 'pending';
+          this.currentIndex = 0;
+          this.refresh();
+          dom.qrModalBackdrop.hidden = false;
+        },
+
+        close: function () {
+          dom.qrModalBackdrop.hidden = true;
+        },
+
+        setScope: function (nextScope) {
+          this.scope = nextScope === 'all' ? 'all' : 'pending';
+          this.currentIndex = 0;
+          this.refresh();
+        },
+
+        prevPage: function () {
+          if (this.currentIndex > 0) {
+            this.currentIndex -= 1;
+            this.renderCurrentPage();
+          }
+        },
+
+        nextPage: function () {
+          if (this.currentIndex < this.batches.length - 1) {
+            this.currentIndex += 1;
+            this.renderCurrentPage();
+          }
+        },
+
+        refresh: function () {
+          dom.btnQrScopePending.classList.toggle('is-active', this.scope === 'pending');
+          dom.btnQrScopeAll.classList.toggle('is-active', this.scope === 'all');
+
+          this.targetRecords = this.scope === 'pending'
+            ? RecordManager.getPendingRecords()
+            : state.records.slice();
+
+          this.batches = buildReturnQrBatches(
+            this.targetRecords,
+            state.settings.operator || '',
+            600
+          );
+
+          if (this.currentIndex >= this.batches.length) {
+            this.currentIndex = Math.max(0, this.batches.length - 1);
+          }
+
+          this.renderCurrentPage();
+        },
+
+        drawPayloadToCanvas: function (payload) {
+          const canvas = dom.returnQrCanvas;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          if (typeof window.qrcode !== 'function') {
+            showToast('離線 QR 生成庫尚未載入，請確認 ./vendor/qrcode.min.js', 'error');
+            return;
+          }
+
+          const qr = window.qrcode(0, 'M');
+          qr.addData(payload, 'Byte');
+          qr.make();
+
+          const moduleCount = qr.getModuleCount();
+          const cellSize = Math.max(2, Math.floor(288 / moduleCount));
+          const size = moduleCount * cellSize;
+
+          canvas.width = size;
+          canvas.height = size;
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.fillStyle = '#000000';
+          for (let row = 0; row < moduleCount; row += 1) {
+            for (let col = 0; col < moduleCount; col += 1) {
+              if (qr.isDark(row, col)) {
+                ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+        },
+
+        renderCurrentPage: function () {
+          const totalBatches = this.batches.length;
+          const totalRecordsCount = this.targetRecords.length;
+          const scopeLabel = this.scope === 'pending' ? '待回傳' : '全部紀錄';
+
+          if (totalBatches === 0) {
+            dom.returnQrCanvas.hidden = true;
+            dom.qrEmptyBox.hidden = false;
+            dom.qrEmptyBox.textContent = this.scope === 'pending'
+              ? '目前無待回傳紀錄'
+              : '目前尚無任何掃描紀錄';
+            dom.qrMetaBar.textContent = '第 0 / 0 頁（共 0 筆' + scopeLabel + '）';
+            dom.btnQrPrev.disabled = true;
+            dom.btnQrNext.disabled = true;
+            dom.btnQrMarkSynced.disabled = true;
+            return;
+          }
+
+          const batch = this.batches[this.currentIndex];
+          dom.returnQrCanvas.hidden = false;
+          dom.qrEmptyBox.hidden = true;
+          dom.qrMetaBar.textContent =
+            '第 ' + batch.page + ' / ' + batch.total + ' 頁（本頁 ' +
+            batch.records.length + ' 筆，共 ' + totalRecordsCount + ' 筆' +
+            scopeLabel + '｜' + batch.payload.length + ' 字元）';
+
+          this.drawPayloadToCanvas(batch.payload);
+
+          dom.btnQrPrev.disabled = this.currentIndex <= 0;
+          dom.btnQrNext.disabled = this.currentIndex >= totalBatches - 1;
+          dom.btnQrMarkSynced.disabled = false;
+        },
+
+        markBatchSynced: function () {
+          if (this.targetRecords.length === 0) return;
+          RecordManager.markRecordsSynced(this.targetRecords);
+          showToast('已標記 ' + this.targetRecords.length + ' 筆紀錄為已回傳');
+          this.close();
+        }
+      };
+
+      /* =====================================================================
+       * 設定區 UI 渲染（三組核心作業鈕、次要目的 Chips、模式切換、音效狀態）
        * ===================================================================== */
       function renderPurposeChips() {
+        dom.primaryPurposeButtons.innerHTML = '';
         dom.purposeChips.innerHTML = '';
 
         const allPurposes = DEFAULT_PURPOSES.concat(state.settings.customPurposes);
         if (allPurposes.indexOf(state.settings.purpose) === -1) {
-          state.settings.purpose = DEFAULT_PURPOSES[0];
+          state.settings.purpose = PRIMARY_PURPOSES[0].name;
           RecordManager.saveSettings();
         }
 
-        allPurposes.forEach(function (name) {
-          const isCustom = DEFAULT_PURPOSES.indexOf(name) === -1;
+        PRIMARY_PURPOSES.forEach(function (item) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'purpose-main-btn theme-' + item.theme + (state.settings.purpose === item.name ? ' is-active' : '');
+          btn.textContent = item.label;
+          btn.addEventListener('click', function () {
+            state.settings.purpose = item.name;
+            RecordManager.saveSettings();
+            renderPurposeChips();
+          });
+          dom.primaryPurposeButtons.appendChild(btn);
+        });
+
+        const secondaryList = SECONDARY_PURPOSES.concat(state.settings.customPurposes);
+        secondaryList.forEach(function (name) {
+          const isCustom = SECONDARY_PURPOSES.indexOf(name) === -1;
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'chip' + (state.settings.purpose === name ? ' is-active' : '');
@@ -2205,7 +3418,7 @@
                 return p !== name;
               });
               if (state.settings.purpose === name) {
-                state.settings.purpose = DEFAULT_PURPOSES[0];
+                state.settings.purpose = PRIMARY_PURPOSES[0].name;
               }
               RecordManager.saveSettings();
               renderPurposeChips();
@@ -2379,6 +3592,33 @@
           RecordManager.saveSettings();
         });
 
+        dom.btnOpenReturnQr.addEventListener('click', function () {
+          ReturnQrModal.open();
+        });
+        dom.btnCloseQrModal.addEventListener('click', function () {
+          ReturnQrModal.close();
+        });
+        dom.qrModalBackdrop.addEventListener('click', function (ev) {
+          if (ev.target === dom.qrModalBackdrop) {
+            ReturnQrModal.close();
+          }
+        });
+        dom.btnQrScopePending.addEventListener('click', function () {
+          ReturnQrModal.setScope('pending');
+        });
+        dom.btnQrScopeAll.addEventListener('click', function () {
+          ReturnQrModal.setScope('all');
+        });
+        dom.btnQrPrev.addEventListener('click', function () {
+          ReturnQrModal.prevPage();
+        });
+        dom.btnQrNext.addEventListener('click', function () {
+          ReturnQrModal.nextPage();
+        });
+        dom.btnQrMarkSynced.addEventListener('click', function () {
+          ReturnQrModal.markBatchSynced();
+        });
+
         dom.btnExportCsv.addEventListener('click', function () {
           RecordManager.exportCSV();
         });
@@ -2389,6 +3629,7 @@
           RecordManager.clearAll();
         });
 
+        dom.sheetQty.addEventListener('input', updateSheetQtyPreview);
         dom.btnQtyMinus1.addEventListener('click', function () { adjustSheetQty(-1); });
         dom.btnQtyPlus1.addEventListener('click', function () { adjustSheetQty(1); });
         dom.btnQtyPlus5.addEventListener('click', function () { adjustSheetQty(5); });

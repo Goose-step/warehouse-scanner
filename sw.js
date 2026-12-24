@@ -1,13 +1,15 @@
 /* 倉庫條碼掃描作業 — Service Worker 離線快取與版本更新核心 */
 'use strict';
 
-const CACHE_NAME = 'wh-scanner-pwa-v1';
+const CACHE_NAME = 'wh-scanner-pwa-v3';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './vendor/html5-qrcode.min.js',
+  './vendor/qrcode.min.js',
+  './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
