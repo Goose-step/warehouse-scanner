@@ -2311,7 +2311,7 @@
 
       const DEFAULT_PURPOSES = PRIMARY_PURPOSES.map(function (p) { return p.name; });
 
-      const DEFAULT_QUICK_NOTES = ['生產', 'QC', '留樣', '研發', '盤點'];
+      const DEFAULT_QUICK_NOTES = ['機器進料', '試劑進料', '機器生產', '試劑生產', 'QC', '留樣', '研發', '盤點'];
 
       const CSV_HEADERS = [
         '時間',
@@ -2996,7 +2996,9 @@
             ? loadedSettings.quickNote
             : '',
           customQuickNotes: Array.isArray(loadedSettings && loadedSettings.customQuickNotes)
-            ? loadedSettings.customQuickNotes
+            ? loadedSettings.customQuickNotes.filter(function (n, idx, arr) {
+                return typeof n === 'string' && n.trim() && DEFAULT_QUICK_NOTES.indexOf(n) === -1 && arr.indexOf(n) === idx;
+              })
             : [],
           cooldownMs: [1000, 1500, 2500].indexOf(Number(loadedSettings && loadedSettings.cooldownMs)) !== -1
             ? Number(loadedSettings.cooldownMs)
@@ -4882,6 +4884,10 @@
         });
 
         const quickNoteList = DEFAULT_QUICK_NOTES.concat(state.settings.customQuickNotes);
+        if (state.settings.quickNote && quickNoteList.indexOf(state.settings.quickNote) === -1) {
+          state.settings.quickNote = '';
+          RecordManager.saveSettings();
+        }
         quickNoteList.forEach(function (name) {
           const isCustom = DEFAULT_QUICK_NOTES.indexOf(name) === -1;
           const isSelected = (state.settings.quickNote || '') === name;
