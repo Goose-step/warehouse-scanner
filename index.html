@@ -1208,19 +1208,214 @@
       margin-bottom: 0;
     }
 
+    .qty-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     .qty-hint-tag {
       font-size: 12px;
       font-weight: 700;
       color: #fcd34d;
       white-space: nowrap;
       flex-shrink: 0;
+      margin-left: auto;
     }
 
     .qty-label-ref {
       font-size: 12.5px;
       font-weight: 600;
       color: #7dd3fc;
-      margin-bottom: 8px;
+      margin-bottom: 0;
+    }
+
+    /* 單量 × 件數模式切換開關 */
+    .qty-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      min-height: 30px;
+      flex-shrink: 0;
+    }
+
+    .qty-mode-toggle-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .qty-mode-toggle.is-active .qty-mode-toggle-text {
+      color: #67e8f9;
+    }
+
+    .qty-mode-toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .qty-mode-toggle-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .qty-mode-toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .qty-mode-toggle-input:checked + .qty-mode-toggle-track {
+      background: var(--accent-cyan-bg);
+      border-color: var(--accent-cyan);
+    }
+
+    .qty-mode-toggle-input:checked + .qty-mode-toggle-track::after {
+      transform: translateX(18px);
+      background: #22d3ee;
+    }
+
+    .qty-mode-toggle-input:focus-visible + .qty-mode-toggle-track {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    /* 方案 A：雙排乘法輸入介面（與標準兩排等高不擁擠） */
+    .qty-multiplier-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qty-mult-row-main {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .qty-mult-col-unit {
+      flex: 0.9 1 0;
+      min-width: 78px;
+      max-width: 118px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .qty-mult-col-pack {
+      flex: 1.45 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .qty-mult-sublabel {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .qty-mult-times {
+      flex: 0 0 22px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #22d3ee;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .qty-pack-stepper {
+      display: flex;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .qty-pack-stepper .btn-pack-step {
+      flex: 0 0 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .qty-mult-input {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      min-height: 44px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #6ee7b7;
+      padding: 4px 4px;
+      -moz-appearance: textfield;
+    }
+
+    .qty-mult-input::-webkit-outer-spin-button,
+    .qty-mult-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .qty-mult-presets {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-mult-preset {
+      min-height: 40px;
+      padding: 4px 2px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-mult-preset:active {
+      transform: scale(0.97);
+    }
+
+    .btn-mult-preset.is-active {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan-bg);
+      color: #67e8f9;
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
     }
 
     .qty-adjuster {
@@ -2198,10 +2393,17 @@
     <div class="sheet-field">
       <div class="qty-label-row">
         <label class="field-label" for="sheet-qty">數量</label>
+        <label class="qty-mode-toggle" id="sheet-multiplier-toggle-label" for="sheet-multiplier-toggle">
+          <span class="qty-mode-toggle-text">單量 × 件數模式</span>
+          <input type="checkbox" id="sheet-multiplier-toggle" class="qty-mode-toggle-input">
+          <span class="qty-mode-toggle-track" aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="qty-meta-row" id="sheet-qty-meta-row" hidden>
+        <span class="qty-label-ref" id="sheet-label-qty-ref" hidden></span>
         <span class="qty-hint-tag" id="sheet-qty-hint"></span>
       </div>
-      <div class="qty-label-ref" id="sheet-label-qty-ref" hidden></div>
-      <div class="qty-adjuster">
+      <div class="qty-adjuster" id="qty-standard-panel">
         <div class="qty-row-main">
           <button type="button" class="btn btn-qty-main" id="btn-qty-minus-1">-1</button>
           <input
@@ -2219,6 +2421,46 @@
           <button type="button" class="btn btn-qty-step" id="btn-qty-minus-10">-10</button>
           <button type="button" class="btn btn-qty-step" id="btn-qty-plus-10">+10</button>
           <button type="button" class="btn btn-qty-label-pill" id="btn-qty-use-label" hidden>原標籤 (1)</button>
+        </div>
+      </div>
+      <div class="qty-multiplier-panel" id="qty-multiplier-panel" hidden>
+        <div class="qty-mult-row-main">
+          <div class="qty-mult-col-unit">
+            <label class="qty-mult-sublabel" for="sheet-unit-qty">單瓶/原量</label>
+            <input
+              type="number"
+              id="sheet-unit-qty"
+              class="text-input qty-mult-input"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              value="1"
+            >
+          </div>
+          <span class="qty-mult-times" aria-hidden="true">×</span>
+          <div class="qty-mult-col-pack">
+            <label class="qty-mult-sublabel" for="sheet-pack-count">瓶數/箱數</label>
+            <div class="qty-pack-stepper">
+              <button type="button" class="btn btn-pack-step" id="btn-pack-minus" aria-label="減少瓶數或箱數">−</button>
+              <input
+                type="number"
+                id="sheet-pack-count"
+                class="text-input qty-mult-input"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                value="1"
+              >
+              <button type="button" class="btn btn-pack-step" id="btn-pack-plus" aria-label="增加瓶數或箱數">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="qty-mult-presets" id="qty-mult-presets">
+          <button type="button" class="btn-mult-preset" data-pack="2">×2</button>
+          <button type="button" class="btn-mult-preset" data-pack="4">×4</button>
+          <button type="button" class="btn-mult-preset" data-pack="5">×5</button>
+          <button type="button" class="btn-mult-preset" data-pack="10">×10</button>
+          <button type="button" class="btn-mult-preset" data-pack="1">重設 1</button>
         </div>
       </div>
       <div class="sheet-qty-preview" id="sheet-qty-preview">本次異動：進料 +1</div>
@@ -2475,8 +2717,18 @@
         sheetBatchNo: document.getElementById('sheet-batch-no'),
         sheetExpiryDate: document.getElementById('sheet-expiry-date'),
         sheetQty: document.getElementById('sheet-qty'),
+        sheetQtyMetaRow: document.getElementById('sheet-qty-meta-row'),
         sheetQtyHint: document.getElementById('sheet-qty-hint'),
         sheetLabelQtyRef: document.getElementById('sheet-label-qty-ref'),
+        sheetMultiplierToggleLabel: document.getElementById('sheet-multiplier-toggle-label'),
+        sheetMultiplierToggle: document.getElementById('sheet-multiplier-toggle'),
+        qtyStandardPanel: document.getElementById('qty-standard-panel'),
+        qtyMultiplierPanel: document.getElementById('qty-multiplier-panel'),
+        sheetUnitQty: document.getElementById('sheet-unit-qty'),
+        sheetPackCount: document.getElementById('sheet-pack-count'),
+        btnPackMinus: document.getElementById('btn-pack-minus'),
+        btnPackPlus: document.getElementById('btn-pack-plus'),
+        qtyMultPresets: document.getElementById('qty-mult-presets'),
         btnQtyMinus1: document.getElementById('btn-qty-minus-1'),
         btnQtyPlus1: document.getElementById('btn-qty-plus-1'),
         btnQtyMinus10: document.getElementById('btn-qty-minus-10'),
@@ -3362,6 +3614,7 @@
                 storageCond: rec.storageCond || '',
                 humidityRange: rec.humidityRange || '',
                 labelQty: savedLabelQty,
+                hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty > 1,
                 qty: Math.abs(signedQty),
                 note: rec.note || '',
                 purpose: rec.purpose || state.settings.purpose,
@@ -4240,6 +4493,7 @@
                 storageCond: item.storageCond || '',
                 humidityRange: item.humidityRange || '',
                 labelQty: savedLabelQty,
+                hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty > 1,
                 qty: item.qty,
                 note: item.note || '',
                 purpose: TRANSFER_MODE_NAME,
@@ -4556,19 +4810,90 @@
       /* =====================================================================
        * 底部單手確認抽屜（Bottom Sheet）控制
        * ===================================================================== */
+      function getSheetMultiplierValues() {
+        const unitQty = Math.max(1, parseInt(dom.sheetUnitQty.value, 10) || 1);
+        const packCount = Math.max(1, parseInt(dom.sheetPackCount.value, 10) || 1);
+        return {
+          unitQty: unitQty,
+          packCount: packCount,
+          finalQty: unitQty * packCount
+        };
+      }
+
+      function getSheetFinalQty() {
+        if (state.sheetContext && state.sheetContext.isMultiplierMode) {
+          return getSheetMultiplierValues().finalQty;
+        }
+        return Math.max(1, parseInt(dom.sheetQty.value, 10) || 1);
+      }
+
+      function updateMultiplierPresetHighlight(packCount) {
+        if (!dom.qtyMultPresets) return;
+        const buttons = dom.qtyMultPresets.querySelectorAll('.btn-mult-preset');
+        buttons.forEach(function (btn) {
+          const target = Number(btn.getAttribute('data-pack'));
+          btn.classList.toggle('is-active', target === packCount);
+        });
+      }
+
+      function setSheetMultiplierMode(enabled, syncFromCurrent) {
+        if (!state.sheetContext) return;
+        const nextEnabled = Boolean(enabled);
+        state.sheetContext.isMultiplierMode = nextEnabled;
+        dom.sheetMultiplierToggle.checked = nextEnabled;
+        dom.sheetMultiplierToggleLabel.classList.toggle('is-active', nextEnabled);
+        dom.qtyStandardPanel.hidden = nextEnabled;
+        dom.qtyMultiplierPanel.hidden = !nextEnabled;
+
+        if (syncFromCurrent) {
+          if (nextEnabled) {
+            if (state.sheetContext.hasExplicitLabelQty && state.sheetContext.effectiveLabelQty > 0) {
+              dom.sheetUnitQty.value = String(state.sheetContext.effectiveLabelQty);
+            } else {
+              dom.sheetUnitQty.value = String(Math.max(1, parseInt(dom.sheetQty.value, 10) || 1));
+            }
+            dom.sheetPackCount.value = '1';
+          } else {
+            const mult = getSheetMultiplierValues();
+            dom.sheetQty.value = String(mult.finalQty);
+          }
+        }
+
+        updateSheetQtyPreview();
+      }
+
+      function adjustPackCount(delta) {
+        const current = Math.max(1, parseInt(dom.sheetPackCount.value, 10) || 1);
+        dom.sheetPackCount.value = String(Math.max(1, current + delta));
+        updateSheetQtyPreview();
+      }
+
+      function setPackCount(val) {
+        dom.sheetPackCount.value = String(Math.max(1, parseInt(val, 10) || 1));
+        updateSheetQtyPreview();
+      }
+
       function updateSheetQtyPreview() {
         const ctxMode = state.sheetContext && state.sheetContext.mode;
         const purpose = (state.sheetContext && state.sheetContext.purpose) || state.settings.purpose;
-        const absVal = Math.max(1, Math.abs(Math.round(Number(dom.sheetQty.value) || 1)));
+        const isMult = Boolean(state.sheetContext && state.sheetContext.isMultiplierMode);
+        const mult = isMult ? getSheetMultiplierValues() : null;
+        const absVal = isMult ? mult.finalQty : Math.max(1, parseInt(dom.sheetQty.value, 10) || 1);
+        const formulaSuffix = isMult ? '（' + mult.unitQty + ' × ' + mult.packCount + '）' : '';
+
+        if (isMult) {
+          updateMultiplierPresetHighlight(mult.packCount);
+        }
+
         if (ctxMode === 'transferAdd' || ctxMode === 'transferEdit') {
-          dom.sheetQtyPreview.textContent = '本次搬移數量：' + absVal + '（確認目的儲位後自動產生移出/移入）';
+          dom.sheetQtyPreview.textContent = '本次搬移數量：' + absVal + formulaSuffix + '（確認目的儲位後自動產生移出/移入）';
           dom.sheetQtyPreview.className = 'sheet-qty-preview';
           return;
         }
         const signed = computeSignedQty(absVal, purpose);
         const theme = getPurposeTheme(purpose);
 
-        dom.sheetQtyPreview.textContent = '本次異動：' + purpose + ' ' + formatSignedQty(signed);
+        dom.sheetQtyPreview.textContent = '本次異動：' + purpose + ' ' + formatSignedQty(signed) + formulaSuffix;
         dom.sheetQtyPreview.className = 'sheet-qty-preview' + (theme === 'out' || theme === 'trn-out' ? ' theme-out' : theme === 'ret' ? ' theme-ret' : '');
       }
 
@@ -4616,7 +4941,9 @@
         const effectiveLabelQty = Number.isInteger(Number(ctx.labelQty)) && Number(ctx.labelQty) >= 1
           ? Number(ctx.labelQty)
           : 1;
+        const hasExplicitLabelQty = Boolean(ctx.hasLabelQty) || effectiveLabelQty > 1;
         state.sheetContext.effectiveLabelQty = effectiveLabelQty;
+        state.sheetContext.hasExplicitLabelQty = hasExplicitLabelQty;
 
         dom.sheetQtyHint.textContent = ctx.qtyHint || '';
 
@@ -4627,6 +4954,7 @@
           dom.sheetLabelQtyRef.hidden = true;
           dom.sheetLabelQtyRef.textContent = '';
         }
+        dom.sheetQtyMetaRow.hidden = dom.sheetLabelQtyRef.hidden && !dom.sheetQtyHint.textContent;
 
         if (effectiveLabelQty > 1) {
           dom.btnQtyUseLabel.hidden = false;
@@ -4635,14 +4963,19 @@
           dom.btnQtyUseLabel.hidden = true;
         }
 
+        const safeInitialQty = Math.max(1, Math.abs(Math.round(Number(ctx.qty) || 1)));
+        const defaultMultiplierMode = (ctx.mode === 'create' && purpose === '進料');
+
         dom.sheetItemCode.value = ctx.itemCode || '';
         dom.sheetBatchNo.value = ctx.batchNo || '';
         dom.sheetExpiryDate.value = ctx.expiryDate || '';
-        dom.sheetQty.value = String(Math.max(1, Math.abs(Math.round(Number(ctx.qty) || 1))));
+        dom.sheetQty.value = String(safeInitialQty);
+        dom.sheetUnitQty.value = String(hasExplicitLabelQty ? effectiveLabelQty : safeInitialQty);
+        dom.sheetPackCount.value = '1';
         dom.sheetNote.value = (ctx.mode === 'create' || ctx.mode === 'transferAdd')
           ? (ctx.note !== undefined ? ctx.note : (state.settings.quickNote || ''))
           : (ctx.note || '');
-        updateSheetQtyPreview();
+        setSheetMultiplierMode(defaultMultiplierMode, false);
 
         dom.sheetBackdrop.hidden = false;
         dom.bottomSheet.hidden = false;
@@ -4677,7 +5010,7 @@
           return;
         }
 
-        const absQty = Math.max(1, Math.abs(Math.round(Number(dom.sheetQty.value) || 1)));
+        const absQty = getSheetFinalQty();
         const purpose = state.sheetContext.purpose || state.settings.purpose;
         const signedQty = computeSignedQty(absQty, purpose);
         const payload = {
@@ -5146,6 +5479,26 @@
         });
 
         dom.sheetQty.addEventListener('input', updateSheetQtyPreview);
+        dom.sheetMultiplierToggle.addEventListener('change', function () {
+          setSheetMultiplierMode(dom.sheetMultiplierToggle.checked, true);
+        });
+        dom.sheetUnitQty.addEventListener('input', updateSheetQtyPreview);
+        dom.sheetUnitQty.addEventListener('blur', function () {
+          dom.sheetUnitQty.value = String(Math.max(1, parseInt(dom.sheetUnitQty.value, 10) || 1));
+          updateSheetQtyPreview();
+        });
+        dom.sheetPackCount.addEventListener('input', updateSheetQtyPreview);
+        dom.sheetPackCount.addEventListener('blur', function () {
+          dom.sheetPackCount.value = String(Math.max(1, parseInt(dom.sheetPackCount.value, 10) || 1));
+          updateSheetQtyPreview();
+        });
+        dom.btnPackMinus.addEventListener('click', function () { adjustPackCount(-1); });
+        dom.btnPackPlus.addEventListener('click', function () { adjustPackCount(1); });
+        dom.qtyMultPresets.addEventListener('click', function (ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest('.btn-mult-preset') : null;
+          if (!btn) return;
+          setPackCount(btn.getAttribute('data-pack'));
+        });
         dom.btnQtyMinus1.addEventListener('click', function () { adjustSheetQty(-1); });
         dom.btnQtyPlus1.addEventListener('click', function () { adjustSheetQty(1); });
         dom.btnQtyMinus10.addEventListener('click', function () { adjustSheetQty(-10); });
