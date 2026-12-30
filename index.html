@@ -2556,19 +2556,19 @@
       const DEFAULT_QUICK_NOTES = ['機器進料', '試劑進料', '機器生產', '試劑生產', 'QC', '留樣', '研發', '盤點'];
 
       const CSV_HEADERS = [
-        '時間',
-        '作業人員',
-        '目的',
+        'UID',
+        '作業時間',
+        '作業員',
+        '作業別代碼',
+        '作業別',
         '儲位編碼',
         '料號',
-        '批號',
-        '效期',
-        '數量',
+        '內部批號',
         '原廠批號',
+        '效期',
+        '異動數量',
         '存放條件',
-        '濕度範圍',
-        '備註',
-        '原始條碼'
+        '備註'
       ];
 
       /* =====================================================================
@@ -2903,6 +2903,48 @@
         });
       }
 
+      function formatExportTimestamp(timestampStr) {
+        const str = String(timestampStr || '').trim();
+        const match = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{1,2})/);
+        if (match) {
+          return (
+            match[1] + '-' +
+            pad2(Number(match[2])) + '-' +
+            pad2(Number(match[3])) + ' ' +
+            pad2(Number(match[4])) + ':' +
+            pad2(Number(match[5]))
+          );
+        }
+        return str;
+      }
+
+      function resolveCsvPurpose(purpose) {
+        const text = String(purpose || '').trim();
+        if (/移出/.test(text)) return { code: 'TRNOUT', name: '移出' };
+        if (/移入/.test(text)) return { code: 'TRNIN', name: '移入' };
+        if (/進料|入庫/.test(text)) return { code: 'IN', name: '進料' };
+        if (/領料|出庫/.test(text)) return { code: 'OUT', name: '領料' };
+        if (/退料|退庫/.test(text)) return { code: 'RET', name: '退料' };
+        if (/盤點/.test(text)) return { code: 'CHK', name: '盤點' };
+        if (/移倉|調撥/.test(text)) return { code: 'TRN', name: '移倉' };
+        return { code: text, name: text || '其他' };
+      }
+
+      function formatDisplayTemp(storageCond, humidityRange) {
+        const tRaw = String(storageCond || '').trim();
+        const tKey = canonicalTempKey(tRaw);
+        const temp = Object.prototype.hasOwnProperty.call(TEMP_DICT, tKey) ? TEMP_DICT[tKey] : tRaw;
+
+        const hRaw = String(humidityRange || '').trim();
+        const hKey = canonicalHumidityKey(hRaw);
+        const humidity = Object.prototype.hasOwnProperty.call(HUMIDITY_DICT, hKey) ? HUMIDITY_DICT[hKey] : hRaw;
+
+        if (humidity && humidity !== 'N/A') {
+          return temp ? (temp + ' / ' + humidity) : humidity;
+        }
+        return temp;
+      }
+
       function mapPurposeToCode(purpose) {
         const text = String(purpose || '').trim();
         if (/移出/.test(text)) return 'TRNOUT';
@@ -2920,7 +2962,8 @@
         const list = Array.isArray(records) ? records : [];
         if (list.length === 0) return [];
 
-        const opEncoded = encodeAsciiSafe(String(operatorName || '').trim());
+        const batchOp = String(operatorName || '').trim();
+        const opEncoded = encodeAsciiSafe(batchOp);
         const headerEstimateLen = ('WHQR2|99/99|' + opEncoded + '|').length;
 
         const pages = [];
@@ -2930,19 +2973,21 @@
 
         list.forEach(function (rec) {
           const signed = getSignedQty(rec);
-          // WHQR2 單筆 11 欄（以 ';' 分隔，溫濕度採字典壓縮）：
+          // WHQR2 單筆 12 欄（選填第 13 欄僅在作業員與批次標頭不同時附加）：
           // [0] uid             6 碼短識別碼
           // [1] YYMMDDHHmm      緊湊時間戳記
           // [2] 目的代碼         IN / OUT / RET / TRNOUT / TRNIN / CHK
           // [3] 儲位編碼         locCode
           // [4] 料號            itemCode
-          // [5] 批號            batchNo
+          // [5] 內部批號         batchNo
           // [6] 效期            expiryDate
           // [7] 帶正負號數量     +10 / -5
           // [8] 存放溫度代碼     T0=RT, T1=2~8 ℃, T2=-20 ℃, T3=21-29 ℃（未命中字典保留原文字）
           // [9] 濕度範圍代碼     H0=N/A, H1=55~65%RH, H2=80%RH以下, H3=45%RH以下（未命中字典保留原文字）
           // [10] 備註           note
-          const entry = [
+          // [11] 原廠批號        mfgLot
+          // [12] 單筆作業員(選填) 僅於與批次標頭不同時輸出，單人批次 0 額外字元
+          const cols = [
             encodeAsciiSafe(rec.uid || ''),
             formatCompactTimestamp(rec.timestamp),
             mapPurposeToCode(rec.purpose),
@@ -2953,8 +2998,14 @@
             encodeAsciiSafe(formatSignedQty(signed)),
             encodeTempForWhqr2(rec.storageCond || ''),
             encodeHumidityForWhqr2(rec.humidityRange || ''),
-            encodeAsciiSafe(rec.note || '')
-          ].join(';');
+            encodeAsciiSafe(rec.note || ''),
+            encodeAsciiSafe(rec.mfgLot || '')
+          ];
+          const recOp = String(rec.operator || batchOp).trim();
+          if (recOp && recOp !== batchOp) {
+            cols.push(encodeAsciiSafe(recOp));
+          }
+          const entry = cols.join(';');
 
           const separatorLen = currentEntries.length > 0 ? 1 : 0;
           if (
@@ -3463,24 +3514,55 @@
           this.render();
         },
 
+        ensureAllUids: function () {
+          const uidSet = new Set();
+          let mutated = false;
+          state.records.forEach(function (r) {
+            if (r && typeof r.uid === 'string' && /^[0-9a-z]{6}$/.test(r.uid) && !uidSet.has(r.uid)) {
+              uidSet.add(r.uid);
+            }
+          });
+          state.records.forEach(function (r) {
+            if (r && (!r.uid || !/^[0-9a-z]{6}$/.test(r.uid))) {
+              r.uid = generateShortUid(uidSet);
+              mutated = true;
+            }
+          });
+          if (mutated) {
+            this.saveRecords();
+          }
+        },
+
         buildRows: function () {
+          this.ensureAllUids();
+          const fallbackOp = String(state.settings.operator || '').trim();
           return state.records.map(function (r) {
+            const purposeInfo = resolveCsvPurpose(r.purpose);
+            const rowOp = String(r.operator || fallbackOp || '').trim();
             return [
-              r.timestamp || '',
-              r.operator || '',
-              r.purpose || '',
+              r.uid || '',
+              formatExportTimestamp(r.timestamp),
+              rowOp,
+              purposeInfo.code,
+              purposeInfo.name,
               r.locCode || '',
               r.itemCode || '',
               r.batchNo || '',
+              r.mfgLot || '',
               r.expiryDate || '',
               getSignedQty(r),
-              r.mfgLot || '',
-              r.storageCond || '',
-              r.humidityRange || '',
-              r.note || '',
-              r.rawText || ''
+              formatDisplayTemp(r.storageCond, r.humidityRange),
+              r.note || ''
             ];
           });
+        },
+
+        buildCsvContent: function () {
+          const lines = [CSV_HEADERS.map(escapeCsvCell).join(',')];
+          this.buildRows().forEach(function (row) {
+            lines.push(row.map(escapeCsvCell).join(','));
+          });
+          return '\uFEFF' + lines.join('\r\n');
         },
 
         exportCSV: function () {
@@ -3489,16 +3571,12 @@
             return;
           }
 
-          const lines = [CSV_HEADERS.map(escapeCsvCell).join(',')];
-          this.buildRows().forEach(function (row) {
-            lines.push(row.map(escapeCsvCell).join(','));
-          });
-
-          const csvContent = '\uFEFF' + lines.join('\r\n');
+          const csvContent = this.buildCsvContent();
           const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
-          const fileName = 'warehouse_scan_' + formatFilenameStamp() + '.csv';
+          const fileName = 'WHQR_' + formatFilenameStamp() + '.csv';
+          const exportedRecords = state.records.slice();
 
           link.href = url;
           link.download = fileName;
@@ -3511,6 +3589,16 @@
           }, 1000);
 
           showToast('已匯出 ' + fileName);
+
+          setTimeout(function () {
+            const shouldMarkSynced = window.confirm(
+              '已匯出 ' + fileName + '，是否將目前 ' + exportedRecords.length + ' 筆紀錄標記為「已回傳」？'
+            );
+            if (shouldMarkSynced) {
+              RecordManager.markRecordsSynced(exportedRecords);
+              showToast('已標記 ' + exportedRecords.length + ' 筆紀錄為已回傳');
+            }
+          }, 120);
         },
 
         copyTSV: function () {
@@ -5598,7 +5686,11 @@
         encodeHumidityForWhqr2: encodeHumidityForWhqr2,
         decodeTempCode: decodeTempCode,
         decodeHumidityCode: decodeHumidityCode,
+        formatExportTimestamp: formatExportTimestamp,
+        resolveCsvPurpose: resolveCsvPurpose,
+        formatDisplayTemp: formatDisplayTemp,
         buildReturnQrBatches: buildReturnQrBatches,
+        buildCsvContent: function () { return RecordManager.buildCsvContent(); },
         RecordManager: RecordManager,
         TransferManager: TransferManager,
         handleScanSuccess: handleScanSuccess,
