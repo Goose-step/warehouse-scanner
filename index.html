@@ -443,17 +443,84 @@
       flex-shrink: 0;
     }
 
-    /* 離線溫控防呆紅底警告 */
-    .temp-alert-banner {
-      background: rgba(153, 27, 27, 0.92);
-      border: 1px solid #f87171;
-      color: #fef2f2;
-      border-radius: var(--radius-sm);
-      padding: 9px 11px;
+    /* 底部確認抽屜警示橫幅堆疊（依 Stitch ConfirmScanSheet.html 轉製離線 CSS） */
+    .sheet-alerts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       margin-bottom: 10px;
+    }
+
+    .expiry-alert-banner {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .expiry-alert-banner.is-expired {
+      background: rgba(127, 29, 29, 0.94);
+      border: 2px solid #ef4444;
+      color: #fee2e2;
+    }
+
+    .expiry-alert-banner.is-shelf-life {
+      background: rgba(154, 52, 18, 0.94);
+      border: 2px solid #f97316;
+      color: #ffedd5;
+    }
+
+    /* 離線溫濕度防呆警告（與效期／置架警示區隔） */
+    .temp-alert-banner {
+      background: rgba(30, 41, 59, 0.96);
+      border: 2px solid #f59e0b;
+      color: #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* 高對比警示強制入帳按鈕 */
+    .btn-force-confirm {
+      background: #dc2626 !important;
+      border: 2px solid #f87171 !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+    }
+
+    .btn-force-confirm:hover {
+      background: #b91c1c !important;
+    }
+
+    .text-input.is-expired-field {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .text-input.is-shelf-warn-field {
+      border-color: #f97316;
+      color: #fdba74;
+    }
+
+    /* 統一溫濕代碼標籤（絕不顯示置架期或日期） */
+    .record-env-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--bg-input);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
     }
 
     /* 紀錄儲位標籤 */
@@ -567,19 +634,35 @@
     }
 
     .transfer-confirm-item.is-mismatch {
-      border-color: #f87171;
-      background: rgba(153, 27, 27, 0.35);
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.4);
+    }
+
+    .transfer-confirm-item.is-shelf-warn {
+      border-color: #f97316;
+      background: rgba(154, 52, 18, 0.35);
     }
 
     .transfer-mismatch-tag {
       display: inline-block;
       margin-top: 4px;
+      margin-right: 4px;
       padding: 2px 7px;
       border-radius: 4px;
       background: #dc2626;
       color: #ffffff;
       font-size: 11.5px;
       font-weight: 700;
+    }
+
+    .transfer-mismatch-tag.is-shelf-life {
+      background: #ea580c;
+      color: #fff7ed;
+    }
+
+    .transfer-mismatch-tag.is-env {
+      background: #b45309;
+      color: #fef3c7;
     }
 
     .chips-group {
@@ -1146,8 +1229,9 @@
       overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--border-strong);
       border-bottom: none;
-      border-radius: 18px 18px 0 0;
+      border-radius: 20px 20px 0 0;
       padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px));
       z-index: 50;
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
@@ -1715,6 +1799,10 @@
       grid-template-columns: 1fr 1.6fr;
       gap: 10px;
       margin-top: 14px;
+    }
+
+    .sheet-footer .btn {
+      min-height: 50px;
     }
 
     /* Toast 通知 */
@@ -2372,7 +2460,10 @@
     </div>
 
     <div class="sheet-raw" id="sheet-raw-text">原始條碼：—</div>
-    <div class="temp-alert-banner" id="sheet-temp-alert" hidden></div>
+    <div class="sheet-alerts-stack" id="sheet-alerts-stack" role="alert" aria-live="assertive" hidden>
+      <div class="expiry-alert-banner" id="sheet-expiry-alert" hidden></div>
+      <div class="temp-alert-banner" id="sheet-temp-alert" hidden></div>
+    </div>
 
     <div class="sheet-field">
       <label class="field-label" for="sheet-item-code">料號 *</label>
@@ -2486,7 +2577,9 @@
       <span class="record-purpose theme-trn-out" id="transfer-modal-count">0 筆</span>
     </div>
     <div class="transfer-step-box" id="transfer-modal-route">來源 → 目的</div>
-    <div class="temp-alert-banner" id="transfer-modal-temp-alert" hidden></div>
+    <div class="sheet-alerts-stack" id="transfer-modal-alerts-stack" role="alert" aria-live="assertive" hidden>
+      <div class="temp-alert-banner" id="transfer-modal-temp-alert" hidden></div>
+    </div>
     <div id="transfer-modal-items"></div>
     <div class="sheet-footer">
       <button type="button" class="btn btn-ghost" id="btn-transfer-cancel">取消</button>
@@ -2568,15 +2661,30 @@
         '效期',
         '異動數量',
         '存放條件',
-        '備註'
+        '備註',
+        '置架期代碼'
       ];
 
       /* =====================================================================
-       * 統一溫濕度字典對照表（供標籤端、手機端與未來 Excel 收帳端共用）
-       * - 存放溫度代碼：T0=RT, T1=2~8 ℃, T2=-20 ℃, T3=21-29 ℃
-       * - 濕度範圍代碼：H0=N/A, H1=55~65%RH, H2=80%RH以下, H3=45%RH以下
-       * - 逃生門：不在字典內的自訂值保留原文字（經 encodeAsciiSafe），解碼查無代碼時直接顯示原文字
+       * 統一 6 碼溫濕代碼字典（ENV_DICT）與置架期代碼（SHELF_LIFE_DICT）
        * ===================================================================== */
+      const ENV_DICT = {
+        RT: { code: 'RT', label: '常溫一般', tempRange: '15~25 ℃', humRange: '80%RH以下' },
+        DR: { code: 'DR', label: '常溫乾燥', tempRange: '15~25 ℃', humRange: '45%RH以下' },
+        AC: { code: 'AC', label: '空調恆溫', tempRange: '21-29 ℃', humRange: '55~65%RH' },
+        R4: { code: 'R4', label: '冷藏 4℃', tempRange: '2~8 ℃', humRange: 'N/A' },
+        F20: { code: 'F20', label: '冷凍 -20℃', tempRange: '-15 ~ -25 ℃', humRange: 'N/A' },
+        F80: { code: 'F80', label: '超低溫 -80℃', tempRange: '-80 ℃', humRange: 'N/A' }
+      };
+      const ENV_CODES = ['RT', 'DR', 'AC', 'R4', 'F20', 'F80'];
+
+      const SHELF_LIFE_DICT = {
+        S12: { code: 'S12', months: 12, label: '-1年' },
+        S9: { code: 'S9', months: 9, label: '-9個月' },
+        S0: { code: 'S0', months: 0, label: '無置架期' }
+      };
+
+      /* 舊版溫濕度字典保留供向下相容解碼 */
       const TEMP_DICT = {
         T0: 'RT',
         T1: '2~8 ℃',
@@ -2589,6 +2697,119 @@
         H2: '80%RH以下',
         H3: '45%RH以下'
       };
+
+      function deriveEnvCode(tempRaw, humRaw, locCodeFallback) {
+        const tRaw = String(tempRaw === null || tempRaw === undefined ? '' : tempRaw).trim();
+        const hRaw = String(humRaw === null || humRaw === undefined ? '' : humRaw).trim();
+        const tNorm = tRaw.toUpperCase().replace(/\s+/g, '').replace(/°C|℃/g, 'C').replace(/~/g, '-');
+        const hNorm = hRaw.toUpperCase().replace(/\s+/g, '').replace(/-/g, '~');
+        const isDryHum = hNorm.indexOf('45%') !== -1 || hNorm === 'H3';
+
+        if (ENV_CODES.indexOf(tNorm) !== -1) {
+          if (tNorm === 'RT' && isDryHum) return 'DR';
+          return tNorm;
+        }
+        if (tNorm === 'T3' || tNorm === '21-29C' || tNorm === '21-29') return 'AC';
+        if (tNorm === 'T1' || tNorm === '2-8C' || tNorm === '2-8' || tNorm === '4C') return 'R4';
+        if (tNorm === 'T2' || tNorm === '-20C' || tNorm === '-20' || tNorm === '-15--25C' || tNorm === '-25--15C') return 'F20';
+        if (tNorm === '-80C' || tNorm === '-80') return 'F80';
+        if (tNorm === 'T0' || tNorm === 'RT' || tNorm === '常溫' || tNorm === '室溫' || tNorm === '15-25C') {
+          return isDryHum ? 'DR' : 'RT';
+        }
+
+        if (!tRaw && !hRaw) {
+          const locUpper = String(locCodeFallback || '').trim().toUpperCase();
+          for (let i = 0; i < ENV_CODES.length; i += 1) {
+            if (locUpper.indexOf(ENV_CODES[i] + '-') === 0) {
+              return ENV_CODES[i];
+            }
+          }
+          return '';
+        }
+
+        if (tRaw) return tRaw;
+        return hRaw;
+      }
+
+      function getEnvTooltip(envCode) {
+        const key = String(envCode || '').trim().toUpperCase();
+        if (Object.prototype.hasOwnProperty.call(ENV_DICT, key)) {
+          const info = ENV_DICT[key];
+          return info.label + '（' + info.tempRange + ' / ' + info.humRange + '）';
+        }
+        return envCode ? String(envCode) : '';
+      }
+
+      function getRecordEnvCode(rec) {
+        if (!rec) return '';
+        if (rec.envCode) return deriveEnvCode(rec.envCode, '');
+        return deriveEnvCode(rec.storageCond || '', rec.humidityRange || '', rec.locCode || '');
+      }
+
+      function encodeEnvForWhqr2(rec) {
+        const code = getRecordEnvCode(rec);
+        if (!code) return '';
+        const upper = code.toUpperCase();
+        if (ENV_CODES.indexOf(upper) !== -1) return upper;
+        return encodeAsciiSafe(code);
+      }
+
+      function normalizeExpiryYmd(str) {
+        const trimmed = String(str === null || str === undefined ? '' : str).trim();
+        const m = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+        if (!m) return '';
+        const year = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10);
+        const day = parseInt(m[3], 10);
+        if (year < 1900 || year > 2999 || month < 1 || month > 12 || day < 1) return '';
+        const maxDay = new Date(year, month, 0).getDate();
+        if (day > maxDay) return '';
+        return String(year).padStart(4, '0') + '-' + pad2(month) + '-' + pad2(day);
+      }
+
+      function subtractMonthsSafe(ymdStr, months) {
+        const clean = normalizeExpiryYmd(ymdStr);
+        if (!clean) return '';
+        const parts = clean.split('-');
+        const year = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const day = parseInt(parts[2], 10);
+        const totalMonths = year * 12 + (month - 1) - (parseInt(months, 10) || 0);
+        const targetYear = Math.floor(totalMonths / 12);
+        const targetMonth = ((totalMonths % 12) + 12) % 12 + 1;
+        const maxDay = new Date(targetYear, targetMonth, 0).getDate();
+        const targetDay = Math.min(day, maxDay);
+        return String(targetYear).padStart(4, '0') + '-' + pad2(targetMonth) + '-' + pad2(targetDay);
+      }
+
+      function getLocalTodayYmd() {
+        const d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      /* 計算有效期限與置架期警示狀態（絕不回傳或顯示置架期限日期！） */
+      function evaluateExpiryStatus(expiryDate, shelfLifeCode, todayOverride) {
+        const cleanExpiry = normalizeExpiryYmd(expiryDate);
+        if (!cleanExpiry) {
+          return { isExpired: false, isPastShelfLife: false, cleanExpiry: '' };
+        }
+        const today = (todayOverride && normalizeExpiryYmd(todayOverride))
+          ? normalizeExpiryYmd(todayOverride)
+          : getLocalTodayYmd();
+
+        if (today > cleanExpiry) {
+          return { isExpired: true, isPastShelfLife: false, cleanExpiry: cleanExpiry };
+        }
+
+        const code = String(shelfLifeCode || '').trim().toUpperCase();
+        if (code === 'S12' || code === 'S9') {
+          const slDate = subtractMonthsSafe(cleanExpiry, SHELF_LIFE_DICT[code].months);
+          if (slDate && today > slDate) {
+            return { isExpired: false, isPastShelfLife: true, cleanExpiry: cleanExpiry };
+          }
+        }
+        return { isExpired: false, isPastShelfLife: false, cleanExpiry: cleanExpiry };
+      }
 
       function canonicalTempKey(val) {
         const trimmed = String(val || '').trim();
@@ -2712,6 +2933,8 @@
         sheetTitle: document.getElementById('sheet-title'),
         sheetPurposeBadge: document.getElementById('sheet-purpose-badge'),
         sheetRawText: document.getElementById('sheet-raw-text'),
+        sheetAlertsStack: document.getElementById('sheet-alerts-stack'),
+        sheetExpiryAlert: document.getElementById('sheet-expiry-alert'),
         sheetTempAlert: document.getElementById('sheet-temp-alert'),
         sheetItemCode: document.getElementById('sheet-item-code'),
         sheetBatchNo: document.getElementById('sheet-batch-no'),
@@ -2761,6 +2984,7 @@
         transferConfirmModal: document.getElementById('transfer-confirm-modal'),
         transferModalCount: document.getElementById('transfer-modal-count'),
         transferModalRoute: document.getElementById('transfer-modal-route'),
+        transferModalAlertsStack: document.getElementById('transfer-modal-alerts-stack'),
         transferModalTempAlert: document.getElementById('transfer-modal-temp-alert'),
         transferModalItems: document.getElementById('transfer-modal-items'),
         btnTransferCancel: document.getElementById('btn-transfer-cancel'),
@@ -2931,18 +3155,7 @@
       }
 
       function formatDisplayTemp(storageCond, humidityRange) {
-        const tRaw = String(storageCond || '').trim();
-        const tKey = canonicalTempKey(tRaw);
-        const temp = Object.prototype.hasOwnProperty.call(TEMP_DICT, tKey) ? TEMP_DICT[tKey] : tRaw;
-
-        const hRaw = String(humidityRange || '').trim();
-        const hKey = canonicalHumidityKey(hRaw);
-        const humidity = Object.prototype.hasOwnProperty.call(HUMIDITY_DICT, hKey) ? HUMIDITY_DICT[hKey] : hRaw;
-
-        if (humidity && humidity !== 'N/A') {
-          return temp ? (temp + ' / ' + humidity) : humidity;
-        }
-        return temp;
+        return deriveEnvCode(storageCond || '', humidityRange || '');
       }
 
       function mapPurposeToCode(purpose) {
@@ -2982,8 +3195,8 @@
           // [5] 內部批號         batchNo
           // [6] 效期            expiryDate
           // [7] 帶正負號數量     +10 / -5
-          // [8] 存放溫度代碼     T0=RT, T1=2~8 ℃, T2=-20 ℃, T3=21-29 ℃（未命中字典保留原文字）
-          // [9] 濕度範圍代碼     H0=N/A, H1=55~65%RH, H2=80%RH以下, H3=45%RH以下（未命中字典保留原文字）
+          // [8] 溫濕代碼         RT / DR / AC / R4 / F20 / F80（未命中保留原文字）
+          // [9] 置架期代碼       S12 / S9 / S0 或空字串
           // [10] 備註           note
           // [11] 原廠批號        mfgLot
           // [12] 單筆作業員(選填) 僅於與批次標頭不同時輸出，單人批次 0 額外字元
@@ -2996,8 +3209,8 @@
             encodeAsciiSafe(rec.batchNo || ''),
             encodeAsciiSafe(rec.expiryDate || ''),
             encodeAsciiSafe(formatSignedQty(signed)),
-            encodeTempForWhqr2(rec.storageCond || ''),
-            encodeHumidityForWhqr2(rec.humidityRange || ''),
+            encodeEnvForWhqr2(rec),
+            encodeAsciiSafe(rec.shelfLifeCode || ''),
             encodeAsciiSafe(rec.note || ''),
             encodeAsciiSafe(rec.mfgLot || '')
           ];
@@ -3171,22 +3384,32 @@
         if (!cleaned.startsWith('LOC|')) return null;
 
         const parts = cleaned.split('|').map(function (p) { return p.trim(); });
+        const locCode = parts[1] || '';
+        const tempCode = parts[2] || '';
+        const tempRange = parts[3] || '';
+        const humidityRange = parts[4] || '';
+        const envCode = deriveEnvCode(tempCode, humidityRange, locCode);
         return {
           isLocation: true,
           rawText: cleaned,
-          locCode: parts[1] || '',
-          tempCode: parts[2] || '',
-          tempRange: parts[3] || '',
-          humidityRange: parts[4] || '',
+          locCode: locCode,
+          tempCode: tempCode,
+          tempRange: tempRange,
+          humidityRange: humidityRange,
+          envCode: envCode,
           locName: parts[5] || ''
         };
       }
 
-      function isTempMismatch(storageCond, locTempCode) {
-        const a = canonicalTempKey(storageCond);
-        const b = canonicalTempKey(locTempCode);
+      function isEnvMismatch(matEnvCode, locEnvCode) {
+        const a = deriveEnvCode(matEnvCode || '', '');
+        const b = deriveEnvCode(locEnvCode || '', '');
         if (!a || !b) return false;
-        return a !== b;
+        return a.toUpperCase() !== b.toUpperCase();
+      }
+
+      function isTempMismatch(storageCond, locTempCode) {
+        return isEnvMismatch(storageCond, locTempCode);
       }
 
       function isHumidityMismatch(matHumidity, locHumidity) {
@@ -3222,6 +3445,24 @@
           }
         }
 
+        const isNewFormat = parts.length >= 7 && /^(S12|S9|S0)$/i.test(parts[6]);
+        let envCode = '';
+        let shelfLifeCode = '';
+        let storageCond = '';
+        let humidityRange = '';
+
+        if (isNewFormat) {
+          envCode = deriveEnvCode(parts[5] || '', '');
+          shelfLifeCode = parts[6].toUpperCase();
+          storageCond = envCode;
+          humidityRange = '';
+        } else {
+          storageCond = parts.length >= 6 ? parts[5] : '';
+          humidityRange = parts.length >= 7 ? parts[6] : '';
+          envCode = deriveEnvCode(storageCond, humidityRange);
+          shelfLifeCode = '';
+        }
+
         return {
           rawText: cleaned,
           itemCode: parts[0] || '',
@@ -3231,8 +3472,10 @@
           labelQty: labelQty,
           hasLabelQty: hasLabelQty,
           mfgLot: parts.length >= 5 ? parts[4] : '',
-          storageCond: parts.length >= 6 ? parts[5] : '',
-          humidityRange: parts.length >= 7 ? parts[6] : ''
+          envCode: envCode,
+          shelfLifeCode: shelfLifeCode,
+          storageCond: storageCond,
+          humidityRange: humidityRange
         };
       }
 
@@ -3349,8 +3592,12 @@
           const purpose = payload.purpose || state.settings.purpose;
           const locCode = payload.locCode || '';
           const mfgLot = payload.mfgLot || '';
-          const storageCond = payload.storageCond || '';
-          const humidityRange = payload.humidityRange || '';
+          const shelfLifeCode = payload.shelfLifeCode ? String(payload.shelfLifeCode).trim().toUpperCase() : '';
+          const envCode = payload.envCode
+            ? deriveEnvCode(payload.envCode, '')
+            : deriveEnvCode(payload.storageCond || '', payload.humidityRange || '');
+          const storageCond = envCode || payload.storageCond || '';
+          const humidityRange = shelfLifeCode ? '' : (payload.humidityRange || '');
           const absQtyToAdd = Math.max(1, Math.abs(Math.round(Number(payload.qty) || 1)));
           const signedDelta = computeSignedQty(absQtyToAdd, purpose);
 
@@ -3373,8 +3620,10 @@
               target.timestamp = nowStamp;
               target.synced = false;
               if (mfgLot && !target.mfgLot) target.mfgLot = mfgLot;
+              if (envCode && !target.envCode) target.envCode = envCode;
               if (storageCond && !target.storageCond) target.storageCond = storageCond;
               if (humidityRange && !target.humidityRange) target.humidityRange = humidityRange;
+              if (shelfLifeCode && !target.shelfLifeCode) target.shelfLifeCode = shelfLifeCode;
               state.records.splice(matchIdx, 1);
               state.records.unshift(target);
               this.saveRecords();
@@ -3396,8 +3645,10 @@
             batchNo: payload.batchNo || '',
             expiryDate: payload.expiryDate || '',
             mfgLot: mfgLot,
+            envCode: envCode,
             storageCond: storageCond,
             humidityRange: humidityRange,
+            shelfLifeCode: shelfLifeCode,
             labelQty: Number.isInteger(Number(payload.labelQty)) && Number(payload.labelQty) >= 1 ? Number(payload.labelQty) : 1,
             qty: signedDelta,
             note: payload.note || ''
@@ -3421,6 +3672,13 @@
             const outNote = baseNote ? '移至:' + targetLoc.locCode + ' ' + baseNote : '移至:' + targetLoc.locCode;
             const inNote = baseNote ? '來自:' + sourceLoc.locCode + ' ' + baseNote : '來自:' + sourceLoc.locCode;
 
+            const itemShelf = item.shelfLifeCode ? String(item.shelfLifeCode).trim().toUpperCase() : '';
+            const itemEnv = item.envCode
+              ? deriveEnvCode(item.envCode, '')
+              : deriveEnvCode(item.storageCond || '', item.humidityRange || '');
+            const itemStorage = itemEnv || item.storageCond || '';
+            const itemHumidity = itemShelf ? '' : (item.humidityRange || '');
+
             created.push({
               id: generateRecordId(),
               uid: generateShortUid(uidSet),
@@ -3434,8 +3692,10 @@
               batchNo: item.batchNo || '',
               expiryDate: item.expiryDate || '',
               mfgLot: item.mfgLot || '',
-              storageCond: item.storageCond || '',
-              humidityRange: item.humidityRange || '',
+              envCode: itemEnv,
+              storageCond: itemStorage,
+              humidityRange: itemHumidity,
+              shelfLifeCode: itemShelf,
               qty: -absQty,
               note: outNote
             });
@@ -3453,8 +3713,10 @@
               batchNo: item.batchNo || '',
               expiryDate: item.expiryDate || '',
               mfgLot: item.mfgLot || '',
-              storageCond: item.storageCond || '',
-              humidityRange: item.humidityRange || '',
+              envCode: itemEnv,
+              storageCond: itemStorage,
+              humidityRange: itemHumidity,
+              shelfLifeCode: itemShelf,
               qty: absQty,
               note: inNote
             });
@@ -3475,6 +3737,14 @@
           target.itemCode = updates.itemCode;
           target.batchNo = updates.batchNo || '';
           target.expiryDate = updates.expiryDate || '';
+          if (updates.envCode !== undefined) {
+            const derived = updates.envCode ? deriveEnvCode(updates.envCode, '') : getRecordEnvCode(target);
+            target.envCode = derived;
+            target.storageCond = derived;
+          }
+          if (updates.shelfLifeCode !== undefined && updates.shelfLifeCode !== '') {
+            target.shelfLifeCode = String(updates.shelfLifeCode).trim().toUpperCase();
+          }
           target.qty = computeSignedQty(updates.qty, target.purpose);
           target.note = updates.note || '';
           target.synced = false;
@@ -3551,8 +3821,9 @@
               r.mfgLot || '',
               r.expiryDate || '',
               getSignedQty(r),
-              formatDisplayTemp(r.storageCond, r.humidityRange),
-              r.note || ''
+              getRecordEnvCode(r),
+              r.note || '',
+              r.shelfLifeCode || ''
             ];
           });
         },
@@ -3699,8 +3970,10 @@
                 batchNo: rec.batchNo || '',
                 expiryDate: rec.expiryDate || '',
                 mfgLot: rec.mfgLot || '',
+                envCode: getRecordEnvCode(rec),
                 storageCond: rec.storageCond || '',
                 humidityRange: rec.humidityRange || '',
+                shelfLifeCode: rec.shelfLifeCode || '',
                 labelQty: savedLabelQty,
                 hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty > 1,
                 qty: Math.abs(signedQty),
@@ -3746,7 +4019,8 @@
               card.appendChild(locTag);
             }
 
-            if (rec.batchNo || rec.expiryDate || rec.storageCond || rec.humidityRange) {
+            const recEnv = getRecordEnvCode(rec);
+            if (rec.batchNo || rec.expiryDate || recEnv) {
               const meta = document.createElement('div');
               meta.className = 'record-meta';
               if (rec.batchNo) {
@@ -3759,15 +4033,13 @@
                 expSpan.textContent = '效期：' + rec.expiryDate;
                 meta.appendChild(expSpan);
               }
-              if (rec.storageCond) {
-                const condSpan = document.createElement('span');
-                condSpan.textContent = '溫控：' + rec.storageCond;
-                meta.appendChild(condSpan);
-              }
-              if (rec.humidityRange) {
-                const humSpan = document.createElement('span');
-                humSpan.textContent = '濕度：' + rec.humidityRange;
-                meta.appendChild(humSpan);
+              if (recEnv) {
+                const envPill = document.createElement('span');
+                envPill.className = 'record-env-pill';
+                envPill.textContent = '溫濕：' + recEnv;
+                const envTip = getEnvTooltip(recEnv);
+                if (envTip) envPill.setAttribute('title', envTip);
+                meta.appendChild(envPill);
               }
               card.appendChild(meta);
             }
@@ -4502,8 +4774,8 @@
           dom.btnClearActiveLoc.hidden = !loc;
           if (loc) {
             const detail = [loc.locCode, loc.locName].filter(Boolean).join('｜');
-            const envParts = [loc.tempCode, loc.humidityRange].filter(Boolean);
-            const envSuffix = envParts.length > 0 ? '（' + envParts.join('｜') + '）' : '';
+            const locEnv = loc.envCode || deriveEnvCode(loc.tempCode, loc.humidityRange, loc.locCode);
+            const envSuffix = locEnv ? '（' + locEnv + '）' : '';
             dom.activeLocText.textContent = '目前儲位：' + detail + envSuffix;
           } else {
             dom.activeLocText.textContent = '目前儲位：未指定（掃描儲位 QR 即可自動綁定）';
@@ -4516,8 +4788,8 @@
           renderActiveLocationUI();
           const src = state.transferSourceLoc;
           const tgt = state.transferTargetLoc;
-          const srcEnv = src ? [src.tempCode, src.humidityRange].filter(Boolean).join('｜') : '';
-          const tgtEnv = tgt ? [tgt.tempCode, tgt.humidityRange].filter(Boolean).join('｜') : '';
+          const srcEnv = src ? (src.envCode || deriveEnvCode(src.tempCode, src.humidityRange, src.locCode)) : '';
+          const tgtEnv = tgt ? (tgt.envCode || deriveEnvCode(tgt.tempCode, tgt.humidityRange, tgt.locCode)) : '';
 
           dom.transferSourceText.textContent = src
             ? src.locCode + (src.locName ? '｜' + src.locName : '') + (srcEnv ? '（' + srcEnv + '）' : '')
@@ -4541,10 +4813,10 @@
             code.className = 'transfer-cart-code';
             code.textContent = item.itemCode;
 
+            const itemEnv = item.envCode || deriveEnvCode(item.storageCond || '', item.humidityRange || '');
             const metaParts = [];
             if (item.batchNo) metaParts.push('批號：' + item.batchNo);
-            if (item.storageCond) metaParts.push('溫控：' + item.storageCond);
-            if (item.humidityRange) metaParts.push('濕度：' + item.humidityRange);
+            if (itemEnv) metaParts.push('溫濕：' + itemEnv);
             metaParts.push('數量：' + item.qty);
 
             const meta = document.createElement('div');
@@ -4578,8 +4850,10 @@
                 batchNo: item.batchNo || '',
                 expiryDate: item.expiryDate || '',
                 mfgLot: item.mfgLot || '',
+                envCode: item.envCode || deriveEnvCode(item.storageCond || '', item.humidityRange || ''),
                 storageCond: item.storageCond || '',
                 humidityRange: item.humidityRange || '',
+                shelfLifeCode: item.shelfLifeCode || '',
                 labelQty: savedLabelQty,
                 hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty > 1,
                 qty: item.qty,
@@ -4613,14 +4887,20 @@
           const labelQty = Number.isInteger(Number(item.labelQty)) && Number(item.labelQty) >= 1
             ? Number(item.labelQty)
             : 1;
+          const itemShelf = item.shelfLifeCode ? String(item.shelfLifeCode).trim().toUpperCase() : '';
+          const itemEnv = item.envCode
+            ? deriveEnvCode(item.envCode, '')
+            : deriveEnvCode(item.storageCond || '', item.humidityRange || '');
           state.transferCart.push({
             rawText: item.rawText || item.itemCode,
             itemCode: item.itemCode,
             batchNo: item.batchNo || '',
             expiryDate: item.expiryDate || '',
             mfgLot: item.mfgLot || '',
-            storageCond: item.storageCond || '',
-            humidityRange: item.humidityRange || '',
+            envCode: itemEnv,
+            storageCond: itemEnv || item.storageCond || '',
+            humidityRange: itemShelf ? '' : (item.humidityRange || ''),
+            shelfLifeCode: itemShelf,
             labelQty: labelQty,
             qty: absQty,
             note: item.note || ''
@@ -4634,6 +4914,14 @@
           target.itemCode = item.itemCode;
           target.batchNo = item.batchNo || '';
           target.expiryDate = item.expiryDate || '';
+          if (item.envCode !== undefined) {
+            const derived = item.envCode ? deriveEnvCode(item.envCode, '') : (target.envCode || '');
+            target.envCode = derived;
+            target.storageCond = derived;
+          }
+          if (item.shelfLifeCode !== undefined && item.shelfLifeCode !== '') {
+            target.shelfLifeCode = String(item.shelfLifeCode).trim().toUpperCase();
+          }
           target.qty = Math.max(1, Math.abs(Math.round(Number(item.qty) || 1)));
           target.note = item.note || '';
           this.render();
@@ -4652,53 +4940,85 @@
 
           const src = state.transferSourceLoc;
           const tgt = state.transferTargetLoc;
+          const srcEnv = src.envCode || deriveEnvCode(src.tempCode, src.humidityRange, src.locCode);
+          const tgtEnv = tgt.envCode || deriveEnvCode(tgt.tempCode, tgt.humidityRange, tgt.locCode);
+
           dom.transferModalCount.textContent = state.transferCart.length + ' 筆';
           dom.transferModalRoute.textContent =
-            src.locCode + (src.tempCode ? '（' + src.tempCode + '）' : '') +
+            src.locCode + (srcEnv ? '（' + srcEnv + '）' : '') +
             '  →  ' +
-            tgt.locCode + (tgt.tempCode ? '（' + tgt.tempCode + '）' : '');
+            tgt.locCode + (tgtEnv ? '（' + tgtEnv + '）' : '');
 
           let mismatchCount = 0;
+          let expiryAlertCount = 0;
+          let shelfLifeAlertCount = 0;
           dom.transferModalItems.innerHTML = '';
 
           state.transferCart.forEach(function (item) {
-            const tempMismatch = isTempMismatch(item.storageCond, tgt.tempCode);
-            const humMismatch = isHumidityMismatch(item.humidityRange, tgt.humidityRange);
-            const mismatch = tempMismatch || humMismatch;
-            if (mismatch) mismatchCount += 1;
+            const matEnv = item.envCode || deriveEnvCode(item.storageCond || '', item.humidityRange || '');
+            const envMismatch = isEnvMismatch(matEnv, tgtEnv);
+            const expStatus = evaluateExpiryStatus(item.expiryDate, item.shelfLifeCode);
+            const hasAnyItemWarn = envMismatch || expStatus.isExpired || expStatus.isPastShelfLife;
 
-            const envReqParts = [item.storageCond, item.humidityRange].filter(Boolean);
+            if (envMismatch) mismatchCount += 1;
+            if (expStatus.isExpired) expiryAlertCount += 1;
+            else if (expStatus.isPastShelfLife) shelfLifeAlertCount += 1;
+
             const box = document.createElement('div');
-            box.className = 'transfer-confirm-item' + (mismatch ? ' is-mismatch' : '');
+            let itemClass = 'transfer-confirm-item';
+            if (expStatus.isExpired || envMismatch) itemClass += ' is-mismatch';
+            else if (expStatus.isPastShelfLife) itemClass += ' is-shelf-warn';
+            box.className = itemClass;
+
             box.textContent = item.itemCode + (item.batchNo ? '｜批號 ' + item.batchNo : '') + ' × ' + item.qty +
-              (envReqParts.length > 0 ? '（需求 ' + envReqParts.join('｜') + '）' : '');
+              (matEnv ? '（溫濕 ' + matEnv + '）' : '');
 
-            if (tempMismatch) {
-              const warnTag = document.createElement('div');
-              warnTag.className = 'transfer-mismatch-tag';
-              warnTag.textContent = '⚠️ 溫控不符：物料需 ' + item.storageCond + '，目的儲位為 ' + tgt.tempCode;
-              box.appendChild(warnTag);
+            if (expStatus.isExpired) {
+              const expTag = document.createElement('div');
+              expTag.className = 'transfer-mismatch-tag';
+              expTag.textContent = '⛔ 已超過有效期限（效期：' + expStatus.cleanExpiry + '）';
+              box.appendChild(expTag);
+            } else if (expStatus.isPastShelfLife) {
+              const slTag = document.createElement('div');
+              slTag.className = 'transfer-mismatch-tag is-shelf-life';
+              slTag.textContent = '⚠️ 已超過置架期限（已不可用於成品組裝）';
+              box.appendChild(slTag);
             }
-            if (humMismatch) {
-              const humWarnTag = document.createElement('div');
-              humWarnTag.className = 'transfer-mismatch-tag';
-              humWarnTag.textContent = '⚠️ 濕度不符：物料需 ' + item.humidityRange + '，目的儲位為 ' + tgt.humidityRange;
-              box.appendChild(humWarnTag);
+            if (envMismatch) {
+              const envTag = document.createElement('div');
+              envTag.className = 'transfer-mismatch-tag is-env';
+              envTag.textContent = '⚠️ 溫濕不符：物料需 ' + matEnv + '，目的儲位為 ' + tgtEnv;
+              box.appendChild(envTag);
             }
 
+            if (hasAnyItemWarn) {
+              box.setAttribute('data-has-warning', 'true');
+            }
             dom.transferModalItems.appendChild(box);
           });
 
-          if (mismatchCount > 0) {
+          const summaryParts = [];
+          if (expiryAlertCount > 0) summaryParts.push(expiryAlertCount + ' 筆已逾效期');
+          if (shelfLifeAlertCount > 0) summaryParts.push(shelfLifeAlertCount + ' 筆已逾置架期');
+          if (mismatchCount > 0) summaryParts.push(mismatchCount + ' 筆溫濕不符');
+
+          if (summaryParts.length > 0) {
+            dom.transferModalAlertsStack.hidden = false;
             dom.transferModalTempAlert.hidden = false;
-            dom.transferModalTempAlert.textContent = '⚠️ 注意：共有 ' + mismatchCount + ' 筆物料與目的儲位溫濕度條件不符，請確認是否仍要強制移轉。';
+            dom.transferModalTempAlert.textContent = '⚠️ 注意：清單中有 ' + summaryParts.join('、') + '，請確認是否仍要強制移轉。';
+            dom.btnTransferConfirm.classList.add('btn-force-confirm');
+            dom.btnTransferConfirm.textContent = '強制整批移轉';
           } else {
+            dom.transferModalAlertsStack.hidden = true;
             dom.transferModalTempAlert.hidden = true;
             dom.transferModalTempAlert.textContent = '';
+            dom.btnTransferConfirm.classList.remove('btn-force-confirm');
+            dom.btnTransferConfirm.textContent = '確認整批移轉';
           }
 
           dom.transferModalBackdrop.hidden = false;
           dom.transferConfirmModal.hidden = false;
+          return summaryParts.length > 0;
         },
 
         closeConfirmModal: function () {
@@ -4759,6 +5079,7 @@
         // 1. 優先檢查是否為儲位 QR Code（LOC|...）— 直接鎖定／切換，不彈出數量確認視窗
         const loc = parseLocationQr(cleaned);
         if (loc) {
+          const locEnv = loc.envCode || deriveEnvCode(loc.tempCode, loc.humidityRange, loc.locCode);
           if (isTransferMode()) {
             if (!state.transferSourceLoc || state.transferCart.length === 0) {
               state.transferSourceLoc = loc;
@@ -4767,7 +5088,7 @@
               AudioFeedback.playBeep('success');
               AudioFeedback.vibrate(70);
               AudioFeedback.flash();
-              showToast('已鎖定來源儲位：' + loc.locCode + (loc.tempCode ? '（' + loc.tempCode + '）' : ''));
+              showToast('已鎖定來源儲位：' + loc.locCode + (locEnv ? '（' + locEnv + '）' : ''));
               return;
             }
 
@@ -4782,10 +5103,15 @@
             TransferManager.render();
             const wasScanningTrn = ScannerController.isRunning && !ScannerController.isPaused;
             if (wasScanningTrn) ScannerController.pause();
-            AudioFeedback.playBeep('success');
-            AudioFeedback.vibrate(80);
+            const hasTrnAlert = TransferManager.openConfirmModal(wasScanningTrn);
+            if (hasTrnAlert) {
+              AudioFeedback.playBeep('warning');
+              AudioFeedback.vibrate([120, 60, 120]);
+            } else {
+              AudioFeedback.playBeep('success');
+              AudioFeedback.vibrate(80);
+            }
             AudioFeedback.flash();
-            TransferManager.openConfirmModal(wasScanningTrn);
             return;
           }
 
@@ -4795,12 +5121,14 @@
           AudioFeedback.playBeep('success');
           AudioFeedback.vibrate(70);
           AudioFeedback.flash();
-          showToast('已鎖定儲位：' + loc.locCode + (loc.tempCode ? '（' + loc.tempCode + '）' : ''));
+          showToast('已鎖定儲位：' + loc.locCode + (locEnv ? '（' + locEnv + '）' : ''));
           return;
         }
 
-        // 2. 原物料條碼解析（支援 6 欄與舊版 4 欄）— 全模式一律逐筆確認
+        // 2. 原物料條碼解析（支援新 7 欄與舊版 4／6／7 欄）— 全模式一律逐筆確認
         const parsed = parseBarcodeText(cleaned);
+        const expiryStatus = evaluateExpiryStatus(parsed.expiryDate, parsed.shelfLifeCode);
+        const hasExpiryWarning = expiryStatus.isExpired || expiryStatus.isPastShelfLife;
 
         // 移倉模式：尚未鎖定來源儲位前擋下
         if (isTransferMode()) {
@@ -4812,8 +5140,13 @@
 
           const wasScanningAdd = ScannerController.isRunning && !ScannerController.isPaused;
           if (wasScanningAdd) ScannerController.pause();
-          AudioFeedback.playBeep('success');
-          AudioFeedback.vibrate(80);
+          if (hasExpiryWarning) {
+            AudioFeedback.playBeep('warning');
+            AudioFeedback.vibrate([120, 60, 120]);
+          } else {
+            AudioFeedback.playBeep('success');
+            AudioFeedback.vibrate(80);
+          }
           AudioFeedback.flash();
           openBottomSheet({
             mode: 'transferAdd',
@@ -4823,8 +5156,11 @@
             batchNo: parsed.batchNo,
             expiryDate: parsed.expiryDate,
             mfgLot: parsed.mfgLot,
+            envCode: parsed.envCode,
             storageCond: parsed.storageCond,
             humidityRange: parsed.humidityRange,
+            shelfLifeCode: parsed.shelfLifeCode,
+            envMismatch: false,
             labelQty: parsed.labelQty,
             hasLabelQty: parsed.hasLabelQty,
             qty: 1,
@@ -4837,20 +5173,18 @@
           return;
         }
 
-        // 一般三模式：進料／產線退料執行即時離線溫濕度防呆
+        // 一般三模式：進料／產線退料執行即時離線溫濕代碼防呆（含 DR vs RT）
         const currentLoc = state.activeLocation;
-        const shouldCheckTemp = /進料|退料|入庫|退庫/.test(state.settings.purpose || '');
-        const hasTempMismatch = Boolean(
-          shouldCheckTemp &&
+        const shouldCheckEnv = /進料|退料|入庫|退庫/.test(state.settings.purpose || '');
+        const matEnvCode = parsed.envCode || deriveEnvCode(parsed.storageCond, parsed.humidityRange);
+        const locEnvCode = currentLoc
+          ? (currentLoc.envCode || deriveEnvCode(currentLoc.tempCode, currentLoc.humidityRange, currentLoc.locCode))
+          : '';
+        const hasEnvMismatch = Boolean(
+          shouldCheckEnv &&
           currentLoc &&
-          isTempMismatch(parsed.storageCond, currentLoc.tempCode)
+          isEnvMismatch(matEnvCode, locEnvCode)
         );
-        const hasHumidityMismatch = Boolean(
-          shouldCheckTemp &&
-          currentLoc &&
-          isHumidityMismatch(parsed.humidityRange, currentLoc.humidityRange)
-        );
-        const hasAnyEnvMismatch = hasTempMismatch || hasHumidityMismatch;
 
         const isInbound = state.settings.purpose === '進料';
         const defaultQty = isInbound ? parsed.labelQty : 1;
@@ -4861,7 +5195,7 @@
           ScannerController.pause();
         }
 
-        if (hasAnyEnvMismatch) {
+        if (hasEnvMismatch || hasExpiryWarning) {
           AudioFeedback.playBeep('warning');
           AudioFeedback.vibrate([120, 60, 120]);
         } else {
@@ -4878,13 +5212,13 @@
           batchNo: parsed.batchNo,
           expiryDate: parsed.expiryDate,
           mfgLot: parsed.mfgLot,
+          envCode: matEnvCode,
           storageCond: parsed.storageCond,
           humidityRange: parsed.humidityRange,
+          shelfLifeCode: parsed.shelfLifeCode,
           locCode: currentLoc ? currentLoc.locCode : '',
-          locTempCode: currentLoc ? currentLoc.tempCode : '',
-          locHumidityRange: currentLoc ? currentLoc.humidityRange : '',
-          tempMismatch: hasTempMismatch,
-          humidityMismatch: hasHumidityMismatch,
+          locEnvCode: locEnvCode,
+          envMismatch: hasEnvMismatch,
           labelQty: parsed.labelQty,
           hasLabelQty: parsed.hasLabelQty,
           qty: defaultQty,
@@ -4985,6 +5319,54 @@
         dom.sheetQtyPreview.className = 'sheet-qty-preview' + (theme === 'out' || theme === 'trn-out' ? ' theme-out' : theme === 'ret' ? ' theme-ret' : '');
       }
 
+      function updateBottomSheetAlerts() {
+        const ctx = state.sheetContext;
+        if (!ctx) return;
+
+        const currentExpiry = dom.sheetExpiryDate.value.trim();
+        const expStatus = evaluateExpiryStatus(currentExpiry, ctx.shelfLifeCode || '');
+        const hasEnvMismatch = Boolean(ctx.envMismatch && ctx.envCode && ctx.locEnvCode);
+
+        dom.sheetExpiryDate.classList.remove('is-expired-field', 'is-shelf-warn-field');
+        dom.sheetExpiryAlert.classList.remove('is-expired', 'is-shelf-life');
+
+        if (expStatus.isExpired) {
+          dom.sheetExpiryAlert.hidden = false;
+          dom.sheetExpiryAlert.classList.add('is-expired');
+          dom.sheetExpiryAlert.textContent = '⛔ 已超過有效期限（效期：' + expStatus.cleanExpiry + '）';
+          dom.sheetExpiryDate.classList.add('is-expired-field');
+        } else if (expStatus.isPastShelfLife) {
+          dom.sheetExpiryAlert.hidden = false;
+          dom.sheetExpiryAlert.classList.add('is-shelf-life');
+          dom.sheetExpiryAlert.textContent = '⚠️ 已超過置架期限（已不可用於成品組裝）';
+          dom.sheetExpiryDate.classList.add('is-shelf-warn-field');
+        } else {
+          dom.sheetExpiryAlert.hidden = true;
+          dom.sheetExpiryAlert.textContent = '';
+        }
+
+        if (hasEnvMismatch) {
+          dom.sheetTempAlert.hidden = false;
+          dom.sheetTempAlert.textContent = '⚠️ 溫濕不符：物料需 ' + ctx.envCode + '，但當前儲位為 ' + ctx.locEnvCode;
+        } else {
+          dom.sheetTempAlert.hidden = true;
+          dom.sheetTempAlert.textContent = '';
+        }
+
+        dom.sheetAlertsStack.hidden = dom.sheetExpiryAlert.hidden && dom.sheetTempAlert.hidden;
+
+        const hasAnyWarning = expStatus.isExpired || expStatus.isPastShelfLife || hasEnvMismatch;
+        dom.btnSheetConfirm.classList.toggle('btn-force-confirm', hasAnyWarning);
+
+        if (ctx.mode === 'edit' || ctx.mode === 'transferEdit') {
+          dom.btnSheetConfirm.textContent = '儲存修改';
+        } else if (ctx.mode === 'transferAdd') {
+          dom.btnSheetConfirm.textContent = hasAnyWarning ? '強制加入清單' : '加入清單';
+        } else {
+          dom.btnSheetConfirm.textContent = hasAnyWarning ? '強制入帳' : '確認入帳';
+        }
+      }
+
       function openBottomSheet(ctx) {
         state.sheetContext = ctx;
         const purpose = ctx.purpose || state.settings.purpose;
@@ -4992,39 +5374,19 @@
 
         if (ctx.mode === 'edit') {
           dom.sheetTitle.textContent = '編輯掃描紀錄';
-          dom.btnSheetConfirm.textContent = '儲存修改';
         } else if (ctx.mode === 'transferAdd') {
           dom.sheetTitle.textContent = '加入移轉購物車';
-          dom.btnSheetConfirm.textContent = '加入清單';
         } else if (ctx.mode === 'transferEdit') {
           dom.sheetTitle.textContent = '調整移轉數量';
-          dom.btnSheetConfirm.textContent = '儲存修改';
         } else {
           dom.sheetTitle.textContent = '確認掃描明細';
-          dom.btnSheetConfirm.textContent = (ctx.tempMismatch || ctx.humidityMismatch) ? '強制入帳' : '確認入帳';
         }
 
         dom.sheetPurposeBadge.textContent = purpose;
         dom.sheetPurposeBadge.className = getPurposeBadgeClass(theme);
-        const envMeta = [];
-        if (ctx.storageCond) envMeta.push('溫控：' + ctx.storageCond);
-        if (ctx.humidityRange) envMeta.push('濕度：' + ctx.humidityRange);
-        dom.sheetRawText.textContent = '原始條碼：' + (ctx.rawText || '手動建檔') + (envMeta.length > 0 ? '  ｜  ' + envMeta.join(' · ') : '');
-
-        const alerts = [];
-        if (ctx.tempMismatch && ctx.storageCond && ctx.locTempCode) {
-          alerts.push('⚠️ 溫控不符：物料需 ' + ctx.storageCond + '，但當前儲位為 ' + ctx.locTempCode);
-        }
-        if (ctx.humidityMismatch && ctx.humidityRange && ctx.locHumidityRange) {
-          alerts.push('⚠️ 濕度不符：物料需 ' + ctx.humidityRange + '，但當前儲位為 ' + ctx.locHumidityRange);
-        }
-        if (alerts.length > 0) {
-          dom.sheetTempAlert.hidden = false;
-          dom.sheetTempAlert.textContent = alerts.join('；');
-        } else {
-          dom.sheetTempAlert.hidden = true;
-          dom.sheetTempAlert.textContent = '';
-        }
+        const sheetEnvCode = ctx.envCode || deriveEnvCode(ctx.storageCond || '', ctx.humidityRange || '');
+        state.sheetContext.envCode = sheetEnvCode;
+        dom.sheetRawText.textContent = '原始條碼：' + (ctx.rawText || '手動建檔') + (sheetEnvCode ? '  ｜  溫濕：' + sheetEnvCode : '');
 
         const effectiveLabelQty = Number.isInteger(Number(ctx.labelQty)) && Number(ctx.labelQty) >= 1
           ? Number(ctx.labelQty)
@@ -5064,6 +5426,7 @@
           ? (ctx.note !== undefined ? ctx.note : (state.settings.quickNote || ''))
           : (ctx.note || '');
         setSheetMultiplierMode(defaultMultiplierMode, false);
+        updateBottomSheetAlerts();
 
         dom.sheetBackdrop.hidden = false;
         dom.bottomSheet.hidden = false;
@@ -5101,14 +5464,18 @@
         const absQty = getSheetFinalQty();
         const purpose = state.sheetContext.purpose || state.settings.purpose;
         const signedQty = computeSignedQty(absQty, purpose);
+        const payloadEnvCode = state.sheetContext.envCode || deriveEnvCode(state.sheetContext.storageCond || '', state.sheetContext.humidityRange || '');
+        const payloadShelfLife = state.sheetContext.shelfLifeCode ? String(state.sheetContext.shelfLifeCode).trim().toUpperCase() : '';
         const payload = {
           rawText: state.sheetContext.rawText || itemCode,
           itemCode: itemCode,
           batchNo: dom.sheetBatchNo.value.trim(),
           expiryDate: dom.sheetExpiryDate.value.trim(),
           mfgLot: state.sheetContext.mfgLot || '',
-          storageCond: state.sheetContext.storageCond || '',
-          humidityRange: state.sheetContext.humidityRange || '',
+          envCode: payloadEnvCode,
+          storageCond: payloadEnvCode || state.sheetContext.storageCond || '',
+          humidityRange: payloadShelfLife ? '' : (state.sheetContext.humidityRange || ''),
+          shelfLifeCode: payloadShelfLife,
           labelQty: state.sheetContext.effectiveLabelQty || 1,
           locCode: state.sheetContext.locCode !== undefined ? state.sheetContext.locCode : (state.activeLocation ? state.activeLocation.locCode : ''),
           qty: absQty,
@@ -5566,6 +5933,7 @@
           RecordManager.clearAll();
         });
 
+        dom.sheetExpiryDate.addEventListener('input', updateBottomSheetAlerts);
         dom.sheetQty.addEventListener('input', updateSheetQtyPreview);
         dom.sheetMultiplierToggle.addEventListener('change', function () {
           setSheetMultiplierMode(dom.sheetMultiplierToggle.checked, true);
@@ -5675,9 +6043,21 @@
       }
 
       window.WHScannerTest = {
+        ENV_DICT: ENV_DICT,
+        ENV_CODES: ENV_CODES,
+        SHELF_LIFE_DICT: SHELF_LIFE_DICT,
         TEMP_DICT: TEMP_DICT,
         HUMIDITY_DICT: HUMIDITY_DICT,
         CSV_HEADERS: CSV_HEADERS,
+        deriveEnvCode: deriveEnvCode,
+        getEnvTooltip: getEnvTooltip,
+        getRecordEnvCode: getRecordEnvCode,
+        encodeEnvForWhqr2: encodeEnvForWhqr2,
+        normalizeExpiryYmd: normalizeExpiryYmd,
+        subtractMonthsSafe: subtractMonthsSafe,
+        getLocalTodayYmd: getLocalTodayYmd,
+        evaluateExpiryStatus: evaluateExpiryStatus,
+        isEnvMismatch: isEnvMismatch,
         parseBarcodeText: parseBarcodeText,
         parseLocationQr: parseLocationQr,
         isTempMismatch: isTempMismatch,
@@ -5694,6 +6074,7 @@
         RecordManager: RecordManager,
         TransferManager: TransferManager,
         handleScanSuccess: handleScanSuccess,
+        openBottomSheet: openBottomSheet,
         getState: function () { return state; }
       };
 
