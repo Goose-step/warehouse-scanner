@@ -2501,9 +2501,9 @@
             type="number"
             id="sheet-qty"
             class="text-input sheet-qty-input"
-            inputmode="numeric"
-            min="1"
-            step="1"
+            inputmode="decimal"
+            min="0.000001"
+            step="any"
             value="1"
           >
           <button type="button" class="btn btn-qty-main" id="btn-qty-plus-1">+1</button>
@@ -2522,9 +2522,9 @@
               type="number"
               id="sheet-unit-qty"
               class="text-input qty-mult-input"
-              inputmode="numeric"
-              min="1"
-              step="1"
+              inputmode="decimal"
+              min="0.000001"
+              step="any"
               value="1"
             >
           </div>
@@ -3070,18 +3070,32 @@
         return 'record-purpose';
       }
 
+      function roundQty(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 0;
+        const rounded = Math.round(num * 1e6) / 1e6;
+        return Object.is(rounded, -0) ? 0 : rounded;
+      }
+
+      function normalizePositiveQty(val, fallback) {
+        const fb = Number.isFinite(Number(fallback)) && Number(fallback) > 0 ? roundQty(Number(fallback)) : 1;
+        const num = Number(val);
+        if (!Number.isFinite(num) || num <= 0) return fb;
+        const rounded = roundQty(Math.abs(num));
+        return rounded > 0 ? rounded : fb;
+      }
+
       function computeSignedQty(absQty, purpose) {
-        const parsed = Math.abs(Math.round(Number(absQty)));
-        const safeAbs = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
-        return safeAbs * getPurposeSign(purpose);
+        const safeAbs = normalizePositiveQty(absQty, 1);
+        return roundQty(safeAbs * getPurposeSign(purpose));
       }
 
       function getSignedQty(rec) {
         if (!rec) return 0;
         const sign = getPurposeSign(rec.purpose);
         const raw = Number(rec.qty);
-        const abs = Number.isFinite(raw) && raw !== 0 ? Math.abs(raw) : 1;
-        return abs * sign;
+        const abs = Number.isFinite(raw) && raw !== 0 ? roundQty(Math.abs(raw)) : 1;
+        return roundQty(abs * sign);
       }
 
       function formatSignedQty(signedQty) {
@@ -3117,7 +3131,7 @@
 
       function encodeAsciiSafe(str) {
         if (str === null || str === undefined) return '';
-        const cleaned = String(str).replace(/[\r\n]+/g, '');
+        const cleaned = String(str).replace(/[\r\n]+/g, ' ');
         return cleaned.replace(/[^A-Za-z0-9\-_.\/:+]/g, function (ch) {
           const encoded = encodeURIComponent(ch);
           if (encoded === ch) {
@@ -3439,8 +3453,8 @@
         let hasLabelQty = false;
         if (parts.length >= 4 && parts[3] !== '') {
           const parsedNum = Number(parts[3]);
-          if (Number.isInteger(parsedNum) && parsedNum >= 1) {
-            labelQty = parsedNum;
+          if (Number.isFinite(parsedNum) && parsedNum > 0) {
+            labelQty = roundQty(parsedNum);
             hasLabelQty = true;
           }
         }
@@ -3598,7 +3612,7 @@
             : deriveEnvCode(payload.storageCond || '', payload.humidityRange || '');
           const storageCond = envCode || payload.storageCond || '';
           const humidityRange = shelfLifeCode ? '' : (payload.humidityRange || '');
-          const absQtyToAdd = Math.max(1, Math.abs(Math.round(Number(payload.qty) || 1)));
+          const absQtyToAdd = normalizePositiveQty(payload.qty, 1);
           const signedDelta = computeSignedQty(absQtyToAdd, purpose);
 
           if (allowMerge) {
@@ -3616,7 +3630,7 @@
             if (matchIdx !== -1) {
               const target = state.records[matchIdx];
               const currentSigned = getSignedQty(target);
-              target.qty = currentSigned + signedDelta;
+              target.qty = roundQty(currentSigned + signedDelta);
               target.timestamp = nowStamp;
               target.synced = false;
               if (mfgLot && !target.mfgLot) target.mfgLot = mfgLot;
@@ -3649,7 +3663,7 @@
             storageCond: storageCond,
             humidityRange: humidityRange,
             shelfLifeCode: shelfLifeCode,
-            labelQty: Number.isInteger(Number(payload.labelQty)) && Number(payload.labelQty) >= 1 ? Number(payload.labelQty) : 1,
+            labelQty: normalizePositiveQty(payload.labelQty, 1),
             qty: signedDelta,
             note: payload.note || ''
           };
@@ -3667,7 +3681,7 @@
           const created = [];
 
           cartItems.forEach(function (item) {
-            const absQty = Math.max(1, Math.abs(Math.round(Number(item.qty) || 1)));
+            const absQty = normalizePositiveQty(item.qty, 1);
             const baseNote = String(item.note || '').trim();
             const outNote = baseNote ? '移至:' + targetLoc.locCode + ' ' + baseNote : '移至:' + targetLoc.locCode;
             const inNote = baseNote ? '來自:' + sourceLoc.locCode + ' ' + baseNote : '來自:' + sourceLoc.locCode;
@@ -3757,8 +3771,8 @@
           const target = state.records.find(function (r) { return r.id === id; });
           if (!target) return;
           const currentAbs = Math.abs(getSignedQty(target));
-          const nextAbs = Math.max(1, currentAbs + absDelta);
-          if (nextAbs === currentAbs) return;
+          const nextAbs = roundQty(currentAbs + absDelta);
+          if (nextAbs <= 0 || nextAbs === currentAbs) return;
           target.qty = computeSignedQty(nextAbs, target.purpose);
           target.synced = false;
           this.saveRecords();
@@ -3822,7 +3836,7 @@
               r.expiryDate || '',
               getSignedQty(r),
               getRecordEnvCode(r),
-              r.note || '',
+              String(r.note || '').replace(/[\r\n]+/g, ' '),
               r.shelfLifeCode || ''
             ];
           });
@@ -3959,8 +3973,9 @@
             card.className = 'record-card';
             card.addEventListener('click', function () {
               const parsedRaw = parseBarcodeText(rec.rawText || '');
-              const savedLabelQty = Number.isInteger(Number(rec.labelQty)) && Number(rec.labelQty) >= 1
-                ? Number(rec.labelQty)
+              const recLabelNum = Number(rec.labelQty);
+              const savedLabelQty = Number.isFinite(recLabelNum) && recLabelNum > 0
+                ? roundQty(recLabelNum)
                 : parsedRaw.labelQty;
               openBottomSheet({
                 mode: 'edit',
@@ -3975,7 +3990,7 @@
                 humidityRange: rec.humidityRange || '',
                 shelfLifeCode: rec.shelfLifeCode || '',
                 labelQty: savedLabelQty,
-                hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty > 1,
+                hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty !== 1,
                 qty: Math.abs(signedQty),
                 note: rec.note || '',
                 purpose: rec.purpose || state.settings.purpose,
@@ -4838,8 +4853,9 @@
               const wasScanningCart = ScannerController.isRunning && !ScannerController.isPaused;
               if (wasScanningCart) ScannerController.pause();
               const parsedRaw = parseBarcodeText(item.rawText || '');
-              const savedLabelQty = Number.isInteger(Number(item.labelQty)) && Number(item.labelQty) >= 1
-                ? Number(item.labelQty)
+              const itemLabelNum = Number(item.labelQty);
+              const savedLabelQty = Number.isFinite(itemLabelNum) && itemLabelNum > 0
+                ? roundQty(itemLabelNum)
                 : parsedRaw.labelQty;
               openBottomSheet({
                 mode: 'transferEdit',
@@ -4855,7 +4871,7 @@
                 humidityRange: item.humidityRange || '',
                 shelfLifeCode: item.shelfLifeCode || '',
                 labelQty: savedLabelQty,
-                hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty > 1,
+                hasLabelQty: parsedRaw.hasLabelQty || savedLabelQty !== 1,
                 qty: item.qty,
                 note: item.note || '',
                 purpose: TRANSFER_MODE_NAME,
@@ -4883,10 +4899,8 @@
         },
 
         addItem: function (item) {
-          const absQty = Math.max(1, Math.abs(Math.round(Number(item.qty) || 1)));
-          const labelQty = Number.isInteger(Number(item.labelQty)) && Number(item.labelQty) >= 1
-            ? Number(item.labelQty)
-            : 1;
+          const absQty = normalizePositiveQty(item.qty, 1);
+          const labelQty = normalizePositiveQty(item.labelQty, 1);
           const itemShelf = item.shelfLifeCode ? String(item.shelfLifeCode).trim().toUpperCase() : '';
           const itemEnv = item.envCode
             ? deriveEnvCode(item.envCode, '')
@@ -4922,7 +4936,7 @@
           if (item.shelfLifeCode !== undefined && item.shelfLifeCode !== '') {
             target.shelfLifeCode = String(item.shelfLifeCode).trim().toUpperCase();
           }
-          target.qty = Math.max(1, Math.abs(Math.round(Number(item.qty) || 1)));
+          target.qty = normalizePositiveQty(item.qty, 1);
           target.note = item.note || '';
           this.render();
         },
@@ -5233,12 +5247,12 @@
        * 底部單手確認抽屜（Bottom Sheet）控制
        * ===================================================================== */
       function getSheetMultiplierValues() {
-        const unitQty = Math.max(1, parseInt(dom.sheetUnitQty.value, 10) || 1);
+        const unitQty = normalizePositiveQty(dom.sheetUnitQty.value, 1);
         const packCount = Math.max(1, parseInt(dom.sheetPackCount.value, 10) || 1);
         return {
           unitQty: unitQty,
           packCount: packCount,
-          finalQty: unitQty * packCount
+          finalQty: roundQty(unitQty * packCount)
         };
       }
 
@@ -5246,7 +5260,7 @@
         if (state.sheetContext && state.sheetContext.isMultiplierMode) {
           return getSheetMultiplierValues().finalQty;
         }
-        return Math.max(1, parseInt(dom.sheetQty.value, 10) || 1);
+        return normalizePositiveQty(dom.sheetQty.value, 1);
       }
 
       function updateMultiplierPresetHighlight(packCount) {
@@ -5272,7 +5286,7 @@
             if (state.sheetContext.hasExplicitLabelQty && state.sheetContext.effectiveLabelQty > 0) {
               dom.sheetUnitQty.value = String(state.sheetContext.effectiveLabelQty);
             } else {
-              dom.sheetUnitQty.value = String(Math.max(1, parseInt(dom.sheetQty.value, 10) || 1));
+              dom.sheetUnitQty.value = String(normalizePositiveQty(dom.sheetQty.value, 1));
             }
             dom.sheetPackCount.value = '1';
           } else {
@@ -5300,7 +5314,7 @@
         const purpose = (state.sheetContext && state.sheetContext.purpose) || state.settings.purpose;
         const isMult = Boolean(state.sheetContext && state.sheetContext.isMultiplierMode);
         const mult = isMult ? getSheetMultiplierValues() : null;
-        const absVal = isMult ? mult.finalQty : Math.max(1, parseInt(dom.sheetQty.value, 10) || 1);
+        const absVal = isMult ? mult.finalQty : normalizePositiveQty(dom.sheetQty.value, 1);
         const formulaSuffix = isMult ? '（' + mult.unitQty + ' × ' + mult.packCount + '）' : '';
 
         if (isMult) {
@@ -5388,16 +5402,14 @@
         state.sheetContext.envCode = sheetEnvCode;
         dom.sheetRawText.textContent = '原始條碼：' + (ctx.rawText || '手動建檔') + (sheetEnvCode ? '  ｜  溫濕：' + sheetEnvCode : '');
 
-        const effectiveLabelQty = Number.isInteger(Number(ctx.labelQty)) && Number(ctx.labelQty) >= 1
-          ? Number(ctx.labelQty)
-          : 1;
-        const hasExplicitLabelQty = Boolean(ctx.hasLabelQty) || effectiveLabelQty > 1;
+        const effectiveLabelQty = normalizePositiveQty(ctx.labelQty, 1);
+        const hasExplicitLabelQty = Boolean(ctx.hasLabelQty) || effectiveLabelQty !== 1;
         state.sheetContext.effectiveLabelQty = effectiveLabelQty;
         state.sheetContext.hasExplicitLabelQty = hasExplicitLabelQty;
 
         dom.sheetQtyHint.textContent = ctx.qtyHint || '';
 
-        if (ctx.hasLabelQty || effectiveLabelQty > 1) {
+        if (hasExplicitLabelQty) {
           dom.sheetLabelQtyRef.hidden = false;
           dom.sheetLabelQtyRef.textContent = '標籤原數量：' + effectiveLabelQty;
         } else {
@@ -5406,14 +5418,14 @@
         }
         dom.sheetQtyMetaRow.hidden = dom.sheetLabelQtyRef.hidden && !dom.sheetQtyHint.textContent;
 
-        if (effectiveLabelQty > 1) {
+        if (hasExplicitLabelQty) {
           dom.btnQtyUseLabel.hidden = false;
           dom.btnQtyUseLabel.textContent = '原標籤 (' + effectiveLabelQty + ')';
         } else {
           dom.btnQtyUseLabel.hidden = true;
         }
 
-        const safeInitialQty = Math.max(1, Math.abs(Math.round(Number(ctx.qty) || 1)));
+        const safeInitialQty = normalizePositiveQty(ctx.qty, 1);
         const defaultMultiplierMode = (ctx.mode === 'create' && purpose === '進料');
 
         dom.sheetItemCode.value = ctx.itemCode || '';
@@ -5445,9 +5457,10 @@
       }
 
       function adjustSheetQty(delta) {
-        const current = parseInt(dom.sheetQty.value, 10);
-        const base = Number.isFinite(current) && current > 0 ? current : 1;
-        dom.sheetQty.value = String(Math.max(1, base + delta));
+        const current = Number(dom.sheetQty.value);
+        const base = Number.isFinite(current) && current > 0 ? roundQty(current) : 1;
+        const next = roundQty(base + delta);
+        dom.sheetQty.value = String(next > 0 ? next : (base < 1 ? base : 1));
         updateSheetQtyPreview();
       }
 
@@ -5479,7 +5492,7 @@
           labelQty: state.sheetContext.effectiveLabelQty || 1,
           locCode: state.sheetContext.locCode !== undefined ? state.sheetContext.locCode : (state.activeLocation ? state.activeLocation.locCode : ''),
           qty: absQty,
-          note: dom.sheetNote.value.trim(),
+          note: dom.sheetNote.value.replace(/[\r\n]+/g, ' ').trim(),
           purpose: purpose
         };
 
@@ -5934,13 +5947,27 @@
         });
 
         dom.sheetExpiryDate.addEventListener('input', updateBottomSheetAlerts);
+        dom.sheetNote.addEventListener('paste', function (ev) {
+          if (!ev.clipboardData) return;
+          const pasted = ev.clipboardData.getData('text/plain');
+          if (!pasted || !/[\r\n]/.test(pasted)) return;
+          ev.preventDefault();
+          const clean = pasted.replace(/[\r\n]+/g, ' ');
+          const elNote = dom.sheetNote;
+          const start = typeof elNote.selectionStart === 'number' ? elNote.selectionStart : elNote.value.length;
+          const end = typeof elNote.selectionEnd === 'number' ? elNote.selectionEnd : elNote.value.length;
+          elNote.value = elNote.value.slice(0, start) + clean + elNote.value.slice(end);
+          if (typeof elNote.setSelectionRange === 'function') {
+            elNote.setSelectionRange(start + clean.length, start + clean.length);
+          }
+        });
         dom.sheetQty.addEventListener('input', updateSheetQtyPreview);
         dom.sheetMultiplierToggle.addEventListener('change', function () {
           setSheetMultiplierMode(dom.sheetMultiplierToggle.checked, true);
         });
         dom.sheetUnitQty.addEventListener('input', updateSheetQtyPreview);
         dom.sheetUnitQty.addEventListener('blur', function () {
-          dom.sheetUnitQty.value = String(Math.max(1, parseInt(dom.sheetUnitQty.value, 10) || 1));
+          dom.sheetUnitQty.value = String(normalizePositiveQty(dom.sheetUnitQty.value, 1));
           updateSheetQtyPreview();
         });
         dom.sheetPackCount.addEventListener('input', updateSheetQtyPreview);
@@ -5961,7 +5988,7 @@
         dom.btnQtyPlus10.addEventListener('click', function () { adjustSheetQty(10); });
         dom.btnQtyUseLabel.addEventListener('click', function () {
           const targetQty = (state.sheetContext && state.sheetContext.effectiveLabelQty) || 1;
-          dom.sheetQty.value = String(Math.max(1, targetQty));
+          dom.sheetQty.value = String(normalizePositiveQty(targetQty, 1));
           updateSheetQtyPreview();
         });
         dom.btnSheetCancel.addEventListener('click', closeBottomSheet);
